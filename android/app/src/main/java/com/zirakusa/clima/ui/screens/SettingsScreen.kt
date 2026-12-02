@@ -1,6 +1,5 @@
 package com.zirakusa.clima.ui.screens
 
-import com.zirakusa.clima.IconCard
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -9,18 +8,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.zirakusa.clima.BuildConfig
 import com.zirakusa.clima.data.TempUnit
 import com.zirakusa.clima.data.WindUnit
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -31,10 +26,22 @@ import com.zirakusa.clima.mcp.RelayLink
 import com.zirakusa.clima.ui.Page
 import com.zirakusa.clima.ui.ClimaState
 import com.zirakusa.clima.ui.theme.ClimaColors
+import androidx.compose.runtime.saveable.rememberSaveable
+import com.zirakusa.familia.ui.FamiliaPage
+import com.zirakusa.familia.ui.FamiliaPageScreen
+import com.zirakusa.familia.ui.FamiliaSettingsRows
+import com.zirakusa.familia.ui.FamiliaMcp
 
-/** «Ajustes»: units, «Mi ubicación», Modo MCP, Temas, privacy and version. */
+/**
+ * «Ajustes»: the app's own options, then the family's settings from Stone (module `familia`): Temas y personalización,
+ * Pantalla inmersiva, Idioma, Modo MCP (opens Arka), Opiniones y sugerencias and Sobre Clima.
+ */
 @Composable fun SettingsScreen(state: ClimaState, onLocation: () -> Unit, openArka: () -> Unit = {}) {
-    var privacy by remember { mutableStateOf(false) }
+    var page by rememberSaveable { mutableStateOf<FamiliaPage?>(null) }
+    page?.let { shown ->
+        FamiliaPageScreen(shown, { page = it }) { AppLook(state.themeMode, state.accent, state::changeTheme, state::changeAccent) }
+        return
+    }
     Column(Modifier.fillMaxSize().background(ClimaColors.Background).systemBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)) {
         PageTop(stringResource(R.string.settings)) { state.page = Page.MAIN }
@@ -48,25 +55,13 @@ import com.zirakusa.clima.ui.theme.ClimaColors
             }
         }
         Group { SwitchItem(stringResource(R.string.here), stringResource(R.string.here_hint), state.hereOn) { on -> if (on) onLocation() else state.changeHere(false) } }
-        Group {
-            val status = when {
-                !McpMode.remote -> stringResource(R.string.mcp_status_off)
-                McpMode.state == RelayLink.State.ONLINE -> stringResource(R.string.mcp_online)
-                McpMode.state == RelayLink.State.CONNECTING -> stringResource(R.string.mcp_connecting)
-                else -> stringResource(R.string.mcp_offline)
-            }
-            Item(stringResource(R.string.mcp_title), "$status · ${stringResource(R.string.mcp_settings_hint)}", onClick = openArka)
+        val status = when {
+            !McpMode.remote -> stringResource(R.string.mcp_status_off)
+            McpMode.state == RelayLink.State.ONLINE -> stringResource(R.string.mcp_online)
+            McpMode.state == RelayLink.State.CONNECTING -> stringResource(R.string.mcp_connecting)
+            else -> stringResource(R.string.mcp_offline)
         }
-        IconCard(ClimaColors.Card, ClimaColors.Text, ClimaColors.Muted, ClimaColors.Accent)
-        ThemeCard(state.themeMode, state.accent, state::changeTheme, state::changeAccent)
-        Caption(stringResource(R.string.about))
-        Group {
-            Item(stringResource(R.string.privacy), null) { privacy = true }
-            Divider()
-            Item(stringResource(R.string.version_title), BuildConfig.VERSION_NAME, onClick = null)
-        }
+        FamiliaSettingsRows({ page = it }, FamiliaMcp(McpMode.remote, status, openArka))
         Text("", Modifier.padding(bottom = 16.dp))
     }
-    if (privacy) AlertDialog({ privacy = false }, confirmButton = { TextButton({ privacy = false }) { Text(stringResource(R.string.done), color = ClimaColors.AccentText) } },
-        title = { Text(stringResource(R.string.privacy)) }, text = { Text(stringResource(R.string.privacy_text)) })
 }
