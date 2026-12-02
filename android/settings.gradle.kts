@@ -5,3 +5,4 @@ dependencyResolutionManagement {
 }
 rootProject.name = "Clima"
 include(":app")
+include(":familia")

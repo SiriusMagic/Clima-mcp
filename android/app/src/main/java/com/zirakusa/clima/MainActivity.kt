@@ -25,9 +25,14 @@ import com.zirakusa.clima.ui.Page
 import com.zirakusa.clima.ui.theme.ClimaColors
 import com.zirakusa.clima.ui.theme.ClimaTheme
 import kotlinx.coroutines.launch
+import android.content.Context
+import com.zirakusa.familia.Languages
 
 /** Creates the state, asks for the location when the user wants «Mi ubicación», refreshes on return and does what the screens ask. */
 class MainActivity : ComponentActivity() {
+    /** Ajustes › Idioma (family module, as in Stone). */
+    override fun attachBaseContext(newBase: Context) = super.attachBaseContext(Languages.wrap(newBase))
+
     private lateinit var state: ClimaState
     private val location = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) locate(turnOn = true) else Toast.makeText(this, R.string.location_denied, Toast.LENGTH_LONG).show()
