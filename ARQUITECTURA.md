@@ -8,7 +8,7 @@ Carpeta = package (`android/app/src/main/java/com/zirakusa/clima/`):
 | `ui/` | `ClimaState` (único dueño del estado: lugares, el mostrado, pronósticos, cargando/sin conexión, búsqueda y ajustes; el trabajo de internet va por `launch`) y `ClimaApp` (`AppActions`). |
 | `ui/screens/` | `WeatherScreen` (un lugar por página, arriba lugar y botones, esqueleto, sin conexión, bienvenida), `WeatherParts` (ahora con cuenta hasta el valor, consejos, por horas, 7 días, detalles), `SkyLook` (iconos, nombres, degradados del cielo, `countUp`, `Bone`), `PlacesScreen`, `SettingsScreen` (igual que en las apps hermanas), `Parts`, `Chrome` y `SettingsParts`. |
 | `ui/theme/` | `Theme`: `ThemeMode` y `Accent` (naranja de fábrica) para las páginas; el tiempo siempre va sobre su cielo con texto blanco. |
-| `mcp/` | Modo MCP, controlado por Arka (`HubLink`: `link`, `connect`, `disconnect`, `status`, `tool`): `Tokens` (`cli_…`, cifrados con `SecretBox`), `WeatherTools` (`weather_places`, `weather_now`, `weather_forecast`, `weather_search`; con escritura `weather_place_add`, `weather_place_remove`; a través de `WeatherData`), `McpHandler`, `RelayLink`, `McpMode` (`LiveData`) y `HubLink` (módulo `weather_`). |
+| `mcp/` | Herramientas para Arka por IPC firmado (`HubLinkProvider` sobre `familia` › hub, `FAMILIA.md` §3; `McpMode` las responde): `Tokens` (`cli_…`, cifrados con), `WeatherTools` (`weather_places`, `weather_now`, `weather_forecast`, `weather_search`; con escritura `weather_place_add`, `weather_place_remove`; a través de `WeatherData`), `McpHandler`, `McpMode` (`LiveData`) y `HubLinkProvider` (módulo `weather_`). |
 | `Net.kt` | El único acceso a internet para el tiempo: OkHttp, https, solo `Api.hosts`, 20 s y 2 MiB como mucho, sin redirecciones. |
 | `Location.kt` | `Here`: la posición aproximada con `LocationManager` (sin Google). |
 | `Summary.kt` | `SummaryLines` (pura, con prueba) y `SummaryProvider`: «El clima» para Inicio desde el pronóstico guardado, solo con la misma firma. |
@@ -21,7 +21,7 @@ Reglas:
 
 ## Ajustes compartidos (módulo `familia/`)
 `android/familia` trae los Ajustes que toda la familia copia de Stone: Temas y personalización (`LookPage`: vista previa,
-tema, acento con «Mío», tamaño de letra, icono), Pantalla inmersiva, Idioma, Modo MCP, Opiniones y sugerencias (con
+tema, acento con «Mío», tamaño de letra, icono), Pantalla inmersiva, Idioma, Conexión IPC con Gateway Hub, Opiniones y sugerencias (con
 «Agitar para reportar» y captura) y «Sobre Clima». El tema de la app lo envuelve con `FamiliaHost` y le pasa sus colores;
 Ajustes pinta `FamiliaSettingsRows` y abre `FamiliaPageScreen`. **No se edita aquí**: el original vive en Inicio
 (`laucher-mcp/android/familia`) y se copia con `python3 tools/sync_familia.py`. Sus pruebas corren con

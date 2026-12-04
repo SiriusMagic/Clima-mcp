@@ -1,5 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- The weather from Open-Meteo (its two fixed addresses) and Modo MCP through the relay when the user turns it on. -->
+    <!-- Only the weather from Open-Meteo (its two fixed addresses); the tools reach Arka over IPC, never the network. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- «Mi ubicación»: only the approximate position, only after the user allows it. -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />

@@ -18,9 +18,6 @@
     <string name="accent_green">Verde</string>
     <string name="nothing_found">Nada coincide</string>
     <string name="summary_permission">Resumen para Inicio</string>
-    <string name="mcp_online">Conectado a internet</string>
-    <string name="mcp_connecting">Conectando…</string>
-    <string name="mcp_offline">Sin conexión</string>
     <string name="hub_link_permission">Vincular con Gateway Hub</string>
     <string name="mcp_status_off">Apagado</string>
     <string name="add_place">Añadir lugar</string>
