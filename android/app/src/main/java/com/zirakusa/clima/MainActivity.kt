@@ -1,8 +1,6 @@
 package com.zirakusa.clima
 
 import android.Manifest
-import android.content.ClipData
-import android.content.ClipboardManager
 import android.content.pm.PackageManager
 import android.os.Bundle
 import android.text.format.DateFormat
