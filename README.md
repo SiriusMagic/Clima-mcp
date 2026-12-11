@@ -4,7 +4,7 @@ El tiempo para Android, sobre un cielo que cambia con el clima y la noche, con a
 Stone, Luma, Calculadora, Notas, Filem, Brújula, Nivel, Reloj, Calendario, Inicio y QR: tu IA (Claude, ChatGPT…) puede
 **consultar el clima de tus lugares** por MCP.
 
-## Estado (0.1.0)
+## Estado (0.6.0)
 
 - **Ahora:** la temperatura (cuenta hasta su valor al abrir), el cielo, máxima y mínima, sensación térmica y consejos
   (paraguas, tormenta, protector solar, abrígate, calor, viento).
