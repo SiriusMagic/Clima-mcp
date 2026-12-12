@@ -11,6 +11,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
@@ -37,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zirakusa.clima.R
 import com.zirakusa.clima.data.City
+import com.zirakusa.clima.data.Forecast
 import com.zirakusa.clima.ui.ClimaState
 import com.zirakusa.clima.ui.Page
 
@@ -54,11 +63,18 @@ private val Soft = Color(0xCCFFFFFF)
         val pager = rememberPagerState(state.index) { state.shown.size }
         LaunchedEffect(pager.currentPage) { state.select(pager.currentPage) }
         LaunchedEffect(state.index) { if (pager.currentPage != state.index) pager.scrollToPage(state.index) }
-        Column(Modifier.fillMaxSize().statusBarsPadding()) {
+        val wide = isLandscape()
+        // The notch and the navigation bar sit on the sides when the phone is sideways: keep clear of them.
+        Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))) {
             Top(state)
             HorizontalPager(pager, Modifier.weight(1f)) { page ->
                 val city = state.shown[page]
-                Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 32.dp),
+                val f = state.forecasts[city.id]
+                if (wide && f != null) Row(Modifier.fillMaxSize().padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+                    // Sideways: now and tips on the left, by the hour, 7 days and details on the right; each scrolls alone.
+                    Half { Now(f, state); Updated(state, city, f); Tips(f) }
+                    Half { Hourly(f, state); Daily(f, state); Details(f, state); Source() }
+                } else Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 32.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp)) { PlacePage(state, city) }
             }
         }
@@ -88,6 +104,23 @@ private val Soft = Color(0xCCFFFFFF)
         return
     }
     Now(f, state)
+    Updated(state, city, f)
+    Tips(f)
+    Hourly(f, state)
+    Daily(f, state)
+    Details(f, state)
+    Source()
+}
+
+@Composable private fun RowScope.Half(content: @Composable ColumnScope.() -> Unit) =
+    Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()).padding(bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp), content = content)
+
+@Composable private fun Source() =
+    Text(stringResource(R.string.source), Modifier.fillMaxWidth(), color = Color(0x99FFFFFF), fontSize = 12.sp, textAlign = TextAlign.Center)
+
+/** «Actualizado hace …», «Actualizando…» or the offline note. */
+@Composable private fun Updated(state: ClimaState, city: City, f: Forecast) {
     val age = f.age(state.now()).toInt()
     val ago = when {
         age < 1 -> stringResource(R.string.just_now)
@@ -100,11 +133,6 @@ private val Soft = Color(0xCCFFFFFF)
         city.id in state.failed -> stringResource(R.string.offline_saved, ago)
         else -> stringResource(R.string.updated, ago)
     }, color = Soft, fontSize = 13.sp)
-    Tips(f)
-    Hourly(f, state)
-    Daily(f, state)
-    Details(f, state)
-    Text(stringResource(R.string.source), Modifier.fillMaxWidth(), color = Color(0x99FFFFFF), fontSize = 12.sp, textAlign = TextAlign.Center)
 }
 
 /** The bones of the weather while it first loads. */

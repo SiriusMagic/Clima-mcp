@@ -24,7 +24,7 @@ Stone, Luma, Calculadora, Notas, Filem, Brújula, Nivel, Reloj, Calendario, Inic
 
 Datos del tiempo: [Open‑Meteo.com](https://open-meteo.com/) (CC BY 4.0).
 
-APK: [`android/Clima-0.6.0.apk`](android/Clima-0.6.0.apk) (`com.zirakusa.clima`, firmado como el resto de la familia y
+APK: [`android/Clima-0.6.1.apk`](android/Clima-0.6.1.apk) (`com.zirakusa.clima`, firmado como el resto de la familia y
 Gateway Hub).
 
 ## Compilar y probar

@@ -9,7 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
@@ -43,7 +43,7 @@ import kotlinx.coroutines.delay
 @Composable fun PlacesScreen(state: ClimaState, toast: (String) -> Unit, onLocation: () -> Unit) {
     LaunchedEffect(state.query) { delay(400); state.search() }
     val full = stringResource(R.string.full, Places.MAX)
-    Column(Modifier.fillMaxSize().background(ClimaColors.Background).systemBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
+    Column(Modifier.fillMaxSize().background(ClimaColors.Background).safeDrawingPadding().readable().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)) {
         PageTop(stringResource(R.string.places)) { state.page = Page.MAIN }
         OutlinedTextField(state.query, { state.query = it.take(60) }, Modifier.fillMaxWidth(), singleLine = true, shape = CircleShape,

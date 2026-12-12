@@ -1,3 +1,11 @@
+# Clima 0.6.1: mejor en horizontal
+
+- **Teléfono en horizontal:** el tiempo se reparte en dos columnas (ahora y consejos a la izquierda; por horas, 7 días
+  y detalles a la derecha), cada una con su desplazamiento, en vez de quedar casi todo bajo el borde.
+- **Lugares** y **Ajustes** mantienen un ancho cómodo, centrados, en pantallas anchas.
+- La muesca de la cámara y la barra de navegación ya no tapan nada cuando quedan a los lados.
+- Sin herramienta MCP nueva: es solo dibujo.
+
 # Clima 0.6.0: conexión IPC con Gateway Hub
 
 - **Sin Modo MCP, relay ni tokens:** las herramientas de Clima solo llegan a **Arka (Gateway Hub)** por IPC nativo de

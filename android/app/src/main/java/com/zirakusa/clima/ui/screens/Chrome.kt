@@ -1,5 +1,9 @@
 package com.zirakusa.clima.ui.screens
 
+import android.content.res.Configuration
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -36,6 +40,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zirakusa.clima.R
 import com.zirakusa.clima.ui.theme.ClimaColors
+
+/** True when the phone is sideways. */
+@Composable fun isLandscape(): Boolean = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+
+/** Lists and settings keep a readable width (centred) when the screen is wide, e.g. sideways. */
+fun Modifier.readable(): Modifier = wrapContentWidth().widthIn(max = 640.dp)
 
 /** Round button with one icon (close, back, reset, lap…). [on] paints it with the accent. */
 @Composable fun RoundButton(icon: ImageVector, label: String, modifier: Modifier = Modifier, size: Dp = 48.dp, on: Boolean = false,
