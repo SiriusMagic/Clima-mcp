@@ -54,6 +54,21 @@ class ScreenshotsTest {
         shot("settings")
     }
 
+    /** En horizontal el tiempo, los lugares y los ajustes caben sin solaparse. */
+    @Config(qualifiers = "es-w891dp-h411dp-land-xhdpi")
+    @Test fun landscape() {
+        val state = state()
+        show(state)
+        shot("land-welcome")
+        Places(values).add(quito); state.reload(); state.refresh()
+        compose.onNodeWithText("Quito").assertExists()
+        shot("land-weather")
+        state.page = Page.PLACES; state.query = "Cuenca"; state.search()
+        shot("land-places")
+        state.page = Page.SETTINGS
+        shot("land-settings")
+    }
+
     @Test fun loadingAndOffline() {
         Places(values).add(quito)
         val loading = state(run = false)
