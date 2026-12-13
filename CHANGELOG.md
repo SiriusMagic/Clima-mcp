@@ -1,3 +1,10 @@
+## Sin publicar
+
+- **Sin conexión:** en el tiempo y en Lugares aparece arriba una franja «Sin conexión» mientras el teléfono no tiene internet (el pronóstico guardado se sigue viendo).
+- **Lugares, pantallas que dicen qué hacer:** sin lugares guardados, una búsqueda sin resultados y una búsqueda que falló (con «Reintentar» y «Borrar búsqueda»), con el diseño común de la familia.
+- **Lugares:** mientras busca se ve la silueta de la lista; con el límite de lugares lleno, lo dice bajo la caja de búsqueda en cuanto escribes.
+- Permiso «ver la conexión» (`ACCESS_NETWORK_STATE`, sin diálogo) solo para saber si hay internet.
+
 # Clima 0.6.1: mejor en horizontal
 
 - **Teléfono en horizontal:** el tiempo se reparte en dos columnas (ahora y consejos a la izquierda; por horas, 7 días

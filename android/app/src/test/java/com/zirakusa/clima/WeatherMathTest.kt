@@ -77,6 +77,7 @@ class WeatherMathTest {
         assertTrue(places.add(quito)); assertTrue(places.add(quito)); assertEquals(1, places.list().size)
         repeat(Places.MAX - 1) { places.add(City(100L + it, "C$it", 0.0, 0.0)) }
         assertFalse(places.add(City(999, "Una más", 0.0, 0.0)))
+        assertTrue(Places.full(places.list().size)); assertFalse(Places.full(Places.MAX - 1))   // «Límite de lugares» under the search box
         places.move(quito.id, 3); assertEquals(3, places.list().indexOf(quito))
         assertEquals(quito, Places.find(places.list(), "quíto")); assertEquals(quito, Places.find(places.list(), "3652462")); assertNull(Places.find(places.list(), "Lima"))
         val here = City(City.HERE, "Mi ubicación", 1.0, 2.0)

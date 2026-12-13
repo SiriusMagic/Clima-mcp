@@ -92,4 +92,9 @@
     <string name="icon_sunset">Atardecer</string>
     <string name="icon_hint">Cambia el icono de la pantalla de inicio. Algunos lanzadores tardan unos segundos en mostrarlo.</string>
     <string name="mcp_no_arka">Instala Arka para activar el Modo MCP.</string>
+    <!-- Estados y errores: pantallas vacías y búsqueda que falló. -->
+    <string name="nothing_found_text">Prueba con otro nombre o revisa cómo está escrito.</string>
+    <string name="places_empty_title">Sin lugares guardados</string>
+    <string name="search_failed_title">No se pudo buscar</string>
+    <string name="clear_search">Borrar búsqueda</string>
 </resources>

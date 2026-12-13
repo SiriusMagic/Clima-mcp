@@ -16,9 +16,12 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.KeyboardArrowUp
 import androidx.compose.material.icons.outlined.MyLocation
+import androidx.compose.material.icons.outlined.Place
 import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.SearchOff
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
@@ -37,6 +40,11 @@ import com.zirakusa.clima.data.Units
 import com.zirakusa.clima.ui.ClimaState
 import com.zirakusa.clima.ui.Page
 import com.zirakusa.clima.ui.theme.ClimaColors
+import com.zirakusa.familia.ui.FamiliaEmptyState
+import com.zirakusa.familia.ui.FamiliaErrorState
+import com.zirakusa.familia.ui.FamiliaFieldError
+import com.zirakusa.familia.ui.FamiliaOfflineBanner
+import com.zirakusa.familia.ui.FamiliaSkeletonList
 import kotlinx.coroutines.delay
 
 /** «Lugares»: search to add (Open‑Meteo), «Mi ubicación», and the saved places with their weather (tap: show it). */
@@ -46,12 +54,23 @@ import kotlinx.coroutines.delay
     Column(Modifier.fillMaxSize().background(ClimaColors.Background).safeDrawingPadding().readable().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)) {
         PageTop(stringResource(R.string.places)) { state.page = Page.MAIN }
-        OutlinedTextField(state.query, { state.query = it.take(60) }, Modifier.fillMaxWidth(), singleLine = true, shape = CircleShape,
-            leadingIcon = { Icon(Icons.Outlined.Search, null) }, placeholder = { Text(stringResource(R.string.search_place)) },
-            trailingIcon = { if (state.searching) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp) })
-        if (state.searchFailed) Text(stringResource(R.string.search_offline), Modifier.padding(8.dp), color = ClimaColors.Muted)
-        if (state.query.trim().length >= 2 && !state.searching && !state.searchFailed && state.results.isEmpty())
-            Text(stringResource(R.string.nothing_found), Modifier.padding(8.dp), color = ClimaColors.Muted)
+        // The search asks Open‑Meteo: «Sin conexión» while the phone has no internet.
+        FamiliaOfflineBanner()
+        val saved = state.shown.filter { it.id != City.HERE }
+        // Full: said under the box as soon as the person starts typing, not only when a result is tapped.
+        val noRoom = state.query.isNotBlank() && Places.full(saved.size)
+        Column {
+            OutlinedTextField(state.query, { state.query = it.take(60) }, Modifier.fillMaxWidth(), singleLine = true, shape = CircleShape,
+                leadingIcon = { Icon(Icons.Outlined.Search, null) }, placeholder = { Text(stringResource(R.string.search_place)) },
+                trailingIcon = { if (state.searching) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp) }, isError = noRoom)
+            FamiliaFieldError(if (noRoom) full else null)
+        }
+        if (state.searchFailed) FamiliaErrorState(onBack = { state.query = "" }, title = stringResource(R.string.search_failed_title),
+            message = stringResource(R.string.search_offline), icon = Icons.Outlined.CloudOff, onRetry = { state.search() },
+            backLabel = stringResource(R.string.clear_search))
+        else if (state.searching && state.results.isEmpty()) Group { FamiliaSkeletonList(rows = 3, avatar = 0.dp) }
+        else if (state.query.trim().length >= 2 && state.results.isEmpty())
+            FamiliaEmptyState(Icons.Outlined.SearchOff, stringResource(R.string.nothing_found), stringResource(R.string.nothing_found_text))
         if (state.results.isNotEmpty()) Group {
             state.results.forEachIndexed { i, c ->
                 if (i > 0) Divider()
@@ -67,8 +86,7 @@ import kotlinx.coroutines.delay
         }
         Group { SwitchItem(stringResource(R.string.here), stringResource(R.string.here_hint), state.hereOn) { on -> if (on) onLocation() else state.changeHere(false) } }
         Caption(stringResource(R.string.saved_places))
-        val saved = state.shown.filter { it.id != City.HERE }
-        if (saved.isEmpty()) Text(stringResource(R.string.no_places), Modifier.padding(8.dp), color = ClimaColors.Muted)
+        if (saved.isEmpty()) FamiliaEmptyState(Icons.Outlined.Place, stringResource(R.string.places_empty_title), stringResource(R.string.no_places))
         else Group {
             saved.forEachIndexed { i, c ->
                 if (i > 0) Divider()
