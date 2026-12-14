@@ -1,4 +1,4 @@
-## Sin publicar
+# Clima 0.6.2: estados y errores
 
 - **Sin conexión:** en el tiempo y en Lugares aparece arriba una franja «Sin conexión» mientras el teléfono no tiene internet (el pronóstico guardado se sigue viendo).
 - **Lugares, pantallas que dicen qué hacer:** sin lugares guardados, una búsqueda sin resultados y una búsqueda que falló (con «Reintentar» y «Borrar búsqueda»), con el diseño común de la familia.
