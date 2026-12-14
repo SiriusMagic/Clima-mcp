@@ -2,6 +2,7 @@ package com.zirakusa.clima
 
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.matcher.ViewMatchers.isRoot
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -13,6 +14,7 @@ import com.zirakusa.clima.ui.ClimaState
 import com.zirakusa.clima.ui.Page
 import com.zirakusa.clima.ui.theme.ClimaTheme
 import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -76,6 +78,21 @@ class ScreenshotsTest {
         show(loading)
         compose.onNodeWithText("Quito").assertExists()
         shot("loading")
+    }
+
+    /** «Lugares» with nothing saved, a search that finds nothing and one that fails without internet («Reintentar», «Borrar búsqueda»). */
+    @Test fun placesStates() {
+        val state = state()
+        state.page = Page.PLACES
+        show(state)
+        compose.onNodeWithText("Sin lugares guardados").assertExists()
+        shot("places-empty")
+        net.online = false; state.query = "Cuenca"; state.search()
+        compose.onNodeWithText("No se pudo buscar").assertExists(); compose.onNodeWithText("Reintentar").assertExists()
+        shot("places-search-failed")
+        net.online = true
+        compose.onNodeWithText("Reintentar").performClick()
+        compose.onNodeWithText("Azuay, Ecuador").assertExists(); assertEquals(false, state.searchFailed)
     }
 
     @Test fun offline() {

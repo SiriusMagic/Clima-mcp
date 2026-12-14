@@ -42,7 +42,7 @@ class Places(private val kv: KeyValues) {
     fun add(city: City): Boolean {
         val items = list()
         if (items.any { it.id == city.id }) return true
-        if (items.size >= MAX) return false
+        if (full(items.size)) return false
         save(items + city); return true
     }
 
@@ -78,6 +78,9 @@ class Places(private val kv: KeyValues) {
     companion object {
         const val MAX = 12
         private const val KEY = "cities"
+
+        /** No room for one more: [saved] places already («Límite de lugares» under the search box). */
+        fun full(saved: Int) = saved >= MAX
 
         /** The places in the order shown: «Mi ubicación» first (when on and known), then the saved ones. */
         fun shown(saved: List<City>, here: City?) = listOfNotNull(here) + saved.filterNot { it.id == City.HERE }

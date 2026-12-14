@@ -91,4 +91,9 @@
     <string name="icon_sunset">Sunset</string>
     <string name="icon_hint">Changes the home-screen icon. Some launchers take a few seconds to show it.</string>
     <string name="mcp_no_arka">Install Arka to turn MCP mode on.</string>
+    <!-- States and errors: empty screens and a search that failed. -->
+    <string name="nothing_found_text">Try another name or check how it is spelled.</string>
+    <string name="places_empty_title">No saved places</string>
+    <string name="search_failed_title">Could not search</string>
+    <string name="clear_search">Clear search</string>
 </resources>

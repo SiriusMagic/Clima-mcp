@@ -1,6 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Only the weather from Open-Meteo (its two fixed addresses); the tools reach Arka over IPC, never the network. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- «Sin conexión»: only to know whether the phone has internet now (a normal permission, no prompt). -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- «Mi ubicación»: only the approximate position, only after the user allows it. -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-feature android:name="android.hardware.location" android:required="false" />

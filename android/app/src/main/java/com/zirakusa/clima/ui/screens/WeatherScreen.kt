@@ -48,6 +48,7 @@ import com.zirakusa.clima.data.City
 import com.zirakusa.clima.data.Forecast
 import com.zirakusa.clima.ui.ClimaState
 import com.zirakusa.clima.ui.Page
+import com.zirakusa.familia.ui.FamiliaOfflineBanner
 
 private val Ink = Color.White
 private val Soft = Color(0xCCFFFFFF)
@@ -66,6 +67,8 @@ private val Soft = Color(0xCCFFFFFF)
         val wide = isLandscape()
         // The notch and the navigation bar sit on the sides when the phone is sideways: keep clear of them.
         Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))) {
+            // A new forecast needs the internet: «Sin conexión» on top while the phone has none (the saved one still shows).
+            FamiliaOfflineBanner()
             Top(state)
             HorizontalPager(pager, Modifier.weight(1f)) { page ->
                 val city = state.shown[page]
