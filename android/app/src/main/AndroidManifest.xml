@@ -6,6 +6,10 @@
     <!-- «Mi ubicación»: only the approximate position, only after the user allows it. -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-feature android:name="android.hardware.location" android:required="false" />
+    <!-- «Resumen de la mañana / de la noche» and «Aviso de lluvia» (off by default; asked when a switch is turned on). -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Keeps the hourly update and the summaries scheduled after the phone restarts (Android's job scheduler). -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- «Redireccionar a Hub»: only apps signed with the same key (Gateway Hub) get this permission. -->
     <permission android:name="com.zirakusa.gatewayhub.permission.LINK" android:protectionLevel="signature"
         android:label="@string/hub_link_permission" />
@@ -79,6 +83,44 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity-alias>
+        <!-- Home-screen widgets. Android must reach them (exported); they only paint saved forecasts and ignore ids that
+             are not this app's own widgets. -->
+        <receiver android:name=".widget.MiniWidget" android:exported="true" android:label="@string/widget_mini">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_mini" />
+        </receiver>
+        <receiver android:name=".widget.NowWidget" android:exported="true" android:label="@string/widget_now">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_now" />
+        </receiver>
+        <receiver android:name=".widget.TomorrowWidget" android:exported="true" android:label="@string/widget_tomorrow">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_tomorrow" />
+        </receiver>
+        <receiver android:name=".widget.HourlyWidget" android:exported="true" android:label="@string/widget_hourly">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_hourly" />
+        </receiver>
+        <receiver android:name=".widget.DaysWidget" android:exported="true" android:label="@string/widget_days">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_days" />
+        </receiver>
+        <receiver android:name=".widget.ClockWidget" android:exported="true" android:label="@string/widget_clock">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_clock" />
+        </receiver>
+        <receiver android:name=".widget.TwoWidget" android:exported="true" android:label="@string/widget_two">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_two" />
+        </receiver>
+        <!-- «Actualizar» on a widget: only this app's own buttons (not exported). -->
+        <receiver android:name=".widget.WidgetActions" android:exported="false" />
+        <!-- «Lugar del widget»: the launcher opens it when a widget is added; it accepts only this app's widget ids. -->
+        <activity android:name=".widget.WidgetConfigActivity" android:exported="true" android:theme="@android:style/Theme.Material.NoActionBar">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" /></intent-filter>
+        </activity>
+        <!-- The hourly update and the daily summaries: only the system may run it. -->
+        <service android:name=".background.UpdateJob" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE" />
         <provider android:name=".SummaryProvider" android:authorities="${applicationId}.summary"
             android:exported="true" android:permission="com.zirakusa.family.permission.SUMMARY" />
         <provider android:name=".mcp.HubLinkProvider" android:authorities="${applicationId}.hublink"

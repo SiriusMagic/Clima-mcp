@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.sp
 import com.zirakusa.clima.R
 import com.zirakusa.clima.data.Advice
 import com.zirakusa.clima.data.Forecast
+import com.zirakusa.clima.data.Highlight
 import com.zirakusa.clima.data.Units
 import com.zirakusa.clima.ui.ClimaState
 import java.time.LocalDateTime
@@ -50,7 +51,7 @@ private val Glass = Color(0x26FFFFFF)
     Box(Modifier.padding(start = 8.dp).size(44.dp).clip(CircleShape).background(Glass).clickable(onClickLabel = label, onClick = onClick),
         contentAlignment = Alignment.Center) { Icon(icon, label, tint = Ink) }
 
-@Composable private fun Pane(title: String? = null, content: @Composable ColumnScope.() -> Unit) =
+@Composable fun Pane(title: String? = null, content: @Composable ColumnScope.() -> Unit) =
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(Glass).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         if (title != null) Text(title, color = Soft, fontSize = 14.sp)
         content()
@@ -77,69 +78,18 @@ private val Glass = Color(0x26FFFFFF)
     }
 }
 
-private fun clock(t: LocalDateTime, h24: Boolean) = if (h24) "%02d:%02d".format(t.hour, t.minute) else "%d %s".format((t.hour % 12).let { if (it == 0) 12 else it }, if (t.hour < 12) "a. m." else "p. m.")
+/** «14:00» or «2 p. m.», as the phone shows the time. */
+fun clock(t: LocalDateTime, h24: Boolean) = if (h24) "%02d:%02d".format(t.hour, t.minute) else "%d %s".format((t.hour % 12).let { if (it == 0) 12 else it }, if (t.hour < 12) "a. m." else "p. m.")
 
-/** The next 24 hours, side by side. */
-@Composable fun Hourly(f: Forecast, state: ClimaState) = Pane(stringResource(R.string.hourly)) {
-    LazyRow(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-        items(f.nextHours(24), key = { it.time.toString() }) { h ->
-            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(if (h.time.hour == f.now.time.hour && h.time.toLocalDate() == f.now.time.toLocalDate()) stringResource(R.string.now) else clock(h.time, state.h24),
-                    color = Soft, fontSize = 13.sp)
-                Icon(skyIcon(h.sky, h.day), null, Modifier.size(26.dp), tint = Ink)
-                Text("${Units.temp(h.temp, state.temp)}°", color = Ink, fontSize = 17.sp)
-                Text(if (h.rain >= 20) "${h.rain}%" else " ", color = Color(0xFFB3E5FC), fontSize = 12.sp)
-            }
-        }
+/** The most notable thing of today, when something stands out (heavy rain, strong wind, extreme UV…). */
+@Composable fun HighlightCard(f: Forecast, state: ClimaState) {
+    val h = Highlight.of(f) ?: return
+    val text = when (h.kind) {
+        Highlight.Kind.HEAVY_RAIN -> stringResource(R.string.highlight_heavy_rain, "%.1f".format(h.value))
+        Highlight.Kind.STRONG_WIND -> stringResource(R.string.highlight_strong_wind, "${Units.wind(h.value, state.wind)} ${state.wind.symbol}")
+        Highlight.Kind.EXTREME_UV -> stringResource(R.string.highlight_extreme_uv, h.value.toInt())
+        Highlight.Kind.FEELS_APART -> stringResource(R.string.highlight_feels_apart, Units.temp(h.value, state.temp))
+        Highlight.Kind.RAIN_LIKELY -> stringResource(R.string.highlight_rain_likely, h.value.toInt())
     }
-}
-
-/** 7 days: name, sky, rain, min, a bar of the day's range within the week, max. */
-@Composable fun Daily(f: Forecast, state: ClimaState) = Pane(stringResource(R.string.daily)) {
-    val locale = LocalConfiguration.current.locales[0]
-    val low = f.days.minOf { it.min }; val high = f.days.maxOf { it.max }
-    val span = (high - low).coerceAtLeast(1.0)
-    f.days.forEachIndexed { i, d ->
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(if (i == 0) stringResource(R.string.today) else d.date.dayOfWeek.getDisplayName(TextStyle.SHORT, locale).replace(".", "")
-                .replaceFirstChar { it.titlecase(locale) }, Modifier.width(52.dp), color = Ink, fontSize = 16.sp)
-            Icon(skyIcon(d.sky), null, Modifier.size(24.dp), tint = Ink)
-            Text(if (d.rain >= 20) "${d.rain}%" else "", Modifier.width(44.dp).padding(start = 6.dp), color = Color(0xFFB3E5FC), fontSize = 13.sp)
-            Text("${Units.temp(d.min, state.temp)}°", Modifier.width(40.dp), color = Soft, fontSize = 16.sp)
-            Box(Modifier.weight(1f).height(6.dp).clip(CircleShape).background(Color(0x33FFFFFF))) {
-                val start = ((d.min - low) / span).toFloat(); val end = ((d.max - low) / span).toFloat()
-                Row(Modifier.fillMaxWidth()) {
-                    if (start > 0f) Box(Modifier.weight(start).height(6.dp))
-                    Box(Modifier.weight((end - start).coerceAtLeast(0.04f)).height(6.dp).clip(CircleShape)
-                        .background(Brush.horizontalGradient(listOf(Color(0xFF8FD3FE), Color(0xFFFFC46B)))))
-                    if (end < 1f) Box(Modifier.weight(1f - end).height(6.dp))
-                }
-            }
-            Text("${Units.temp(d.max, state.temp)}°", Modifier.width(44.dp).padding(start = 8.dp), color = Ink, fontSize = 16.sp)
-        }
-    }
-}
-
-/** Humidity, wind, UV, pressure, sunrise and sunset. */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable fun Details(f: Forecast, state: ClimaState) {
-    val points = stringArrayResource(R.array.points)
-    val uv = stringArrayResource(R.array.uv_levels)
-    val today = f.today
-    val items = listOfNotNull(
-        stringResource(R.string.humidity) to "${f.now.humidity}%",
-        stringResource(R.string.wind) to "${Units.wind(f.now.wind, state.wind)} ${state.wind.symbol} ${points[Units.point(f.now.windFrom)]}",
-        stringResource(R.string.uv) to "${f.now.uv.toInt()} · ${uv[Units.uvLevel(f.now.uv)]}",
-        stringResource(R.string.pressure) to "${f.now.pressure.toInt()} hPa",
-        today?.sunrise?.let { stringResource(R.string.sunrise) to clock(it, state.h24) },
-        today?.sunset?.let { stringResource(R.string.sunset) to clock(it, state.h24) },
-    )
-    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp), maxItemsInEachRow = 2) {
-        items.forEach { (label, value) ->
-            Column(Modifier.weight(1f).clip(RoundedCornerShape(20.dp)).background(Glass).padding(16.dp)) {
-                Text(label, color = Soft, fontSize = 13.sp)
-                Text(value, color = Ink, fontSize = 20.sp)
-            }
-        }
-    }
+    Pane(stringResource(R.string.highlight)) { Text(text, color = Ink, fontSize = 18.sp) }
 }

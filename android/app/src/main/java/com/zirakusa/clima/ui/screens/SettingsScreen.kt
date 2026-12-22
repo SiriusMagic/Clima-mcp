@@ -22,6 +22,7 @@ import com.zirakusa.clima.data.WindUnit
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.ui.unit.sp
 import com.zirakusa.clima.R
+import com.zirakusa.clima.ui.AppActions
 import com.zirakusa.clima.ui.Page
 import com.zirakusa.clima.ui.ClimaState
 import com.zirakusa.clima.ui.theme.ClimaColors
@@ -35,7 +36,7 @@ import com.zirakusa.familia.ui.FamiliaMcp
  * «Ajustes»: the app's own options, then the family's settings from Stone (module `familia`): Temas y personalización,
  * Pantalla inmersiva, Idioma, Modo MCP (opens Arka), Opiniones y sugerencias and Sobre Clima.
  */
-@Composable fun SettingsScreen(state: ClimaState, onLocation: () -> Unit, openArka: () -> Unit = {}) {
+@Composable fun SettingsScreen(state: ClimaState, actions: AppActions = AppActions()) {
     var page by rememberSaveable { mutableStateOf<FamiliaPage?>(null) }
     page?.let { shown ->
         FamiliaPageScreen(shown, { page = it }) { AppLook(state.themeMode, state.accent, state::changeTheme, state::changeAccent) }
@@ -53,7 +54,25 @@ import com.zirakusa.familia.ui.FamiliaMcp
                 Segmented(WindUnit.entries.map { it.symbol }, state.wind.ordinal, Modifier.fillMaxWidth()) { state.changeWind(WindUnit.entries[it]) }
             }
         }
-        Group { SwitchItem(stringResource(R.string.here), stringResource(R.string.here_hint), state.hereOn) { on -> if (on) onLocation() else state.changeHere(false) } }
+        // «Ubicación actual»: turning it on is the tap that asks for the approximate location.
+        Group { SwitchItem(stringResource(R.string.use_current), stringResource(R.string.here_hint), state.hereOn) { on -> if (on) actions.location() else state.changeHere(false) } }
+        Caption(stringResource(R.string.notifications))
+        Group {
+            fun ask(change: (Boolean) -> Unit): (Boolean) -> Unit = { on -> if (on) actions.notifications { granted -> if (granted) change(true) } else change(false) }
+            SwitchItem(stringResource(R.string.morning), stringResource(R.string.morning_hint), state.morning, onChange = ask(state::changeMorning))
+            Divider()
+            SwitchItem(stringResource(R.string.evening), stringResource(R.string.evening_hint), state.evening, onChange = ask(state::changeEvening))
+            Divider()
+            SwitchItem(stringResource(R.string.rain_alert), stringResource(R.string.rain_alert_hint), state.rainAlert, onChange = ask(state::changeRainAlert))
+        }
+        Text(stringResource(R.string.alerts_note), Modifier.padding(horizontal = 20.dp), color = ClimaColors.Muted, fontSize = 13.sp)
+        Caption(stringResource(R.string.data_sound))
+        Group {
+            SwitchItem(stringResource(R.string.cellular), stringResource(R.string.cellular_hint), state.cellular, onChange = state::changeCellular)
+            Divider()
+            SwitchItem(stringResource(R.string.sound), stringResource(R.string.sound_hint), state.sound, onChange = state::changeSound)
+        }
+        Text(stringResource(R.string.widgets_note), Modifier.padding(horizontal = 20.dp), color = ClimaColors.Muted, fontSize = 13.sp)
         val status = stringResource(if (HubIpc.enabled) com.zirakusa.familia.R.string.familia_hub_status_on else R.string.mcp_status_off)
         FamiliaSettingsRows({ page = it }, FamiliaMcp(HubIpc.enabled, status, ipc = true) { page = FamiliaPage.HUB })
         Text("", Modifier.padding(bottom = 16.dp))

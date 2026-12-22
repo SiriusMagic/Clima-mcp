@@ -48,7 +48,7 @@ class ScreenshotsTest {
         compose.onNodeWithText("Máx 19° · Mín 9°").assertExists()
         compose.onNodeWithText("Actualizado ahora").assertExists()
         shot("weather")
-        state.page = Page.PLACES; state.query = "Cuenca"; state.search()
+        state.page = Page.ADD; state.query = "Cuenca"; state.search()
         compose.onNodeWithText("Azuay, Ecuador").assertExists()
         shot("places")
         state.page = Page.SETTINGS
@@ -65,7 +65,7 @@ class ScreenshotsTest {
         Places(values).add(quito); state.reload(); state.refresh()
         compose.onNodeWithText("Quito").assertExists()
         shot("land-weather")
-        state.page = Page.PLACES; state.query = "Cuenca"; state.search()
+        state.page = Page.ADD; state.query = "Cuenca"; state.search()
         shot("land-places")
         state.page = Page.SETTINGS
         shot("land-settings")
@@ -87,6 +87,7 @@ class ScreenshotsTest {
         show(state)
         compose.onNodeWithText("Sin lugares guardados").assertExists()
         shot("places-empty")
+        state.page = Page.ADD
         net.online = false; state.query = "Cuenca"; state.search()
         compose.onNodeWithText("No se pudo buscar").assertExists(); compose.onNodeWithText("Reintentar").assertExists()
         shot("places-search-failed")

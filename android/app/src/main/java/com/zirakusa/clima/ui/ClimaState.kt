@@ -9,6 +9,8 @@ import com.zirakusa.clima.data.Fetch
 import com.zirakusa.clima.data.Forecast
 import com.zirakusa.clima.data.KeyValues
 import com.zirakusa.clima.data.Places
+import com.zirakusa.clima.data.Removed
+import com.zirakusa.clima.data.Schedule
 import com.zirakusa.clima.data.Settings
 import com.zirakusa.clima.data.TempUnit
 import com.zirakusa.clima.data.WeatherService
@@ -17,17 +19,18 @@ import com.zirakusa.clima.ui.theme.Accent
 import com.zirakusa.clima.ui.theme.ThemeMode
 import java.io.IOException
 
-/** What covers the weather: nothing, «Lugares», Ajustes or Modo MCP. */
-enum class Page { MAIN, PLACES, SETTINGS }
+/** What covers the weather: nothing, «Lugares», «Añadir lugar» or Ajustes. */
+enum class Page { MAIN, PLACES, ADD, SETTINGS }
 
 /**
  * The only owner of Clima's state: the places, the one shown, each forecast (saved ones at once, new ones when old),
  * what is loading or failed, the place search and the settings. [launch] runs the internet work (the activity's
- * scope; tests run it at once). Screens only paint and call.
+ * scope; tests run it at once). [metered] says whether the phone is on mobile data now. Screens only paint and call.
  */
 class ClimaState(kv: KeyValues, fetch: Fetch, private val launch: (suspend () -> Unit) -> Unit,
-    val now: () -> Long = System::currentTimeMillis, private val language: String = "es") {
-    private val settings = Settings(kv)
+    val now: () -> Long = System::currentTimeMillis, private val language: String = "es", val country: String = "",
+    private val metered: () -> Boolean = { false }) {
+    private val settings = Settings(kv, country)
     private val places = Places(kv)
     private val service = WeatherService(places, fetch, now)
 
@@ -52,11 +55,21 @@ class ClimaState(kv: KeyValues, fetch: Fetch, private val launch: (suspend () ->
     var hereOn by mutableStateOf(settings.here); private set
     var themeMode by mutableStateOf(settings.theme?.let { runCatching { ThemeMode.valueOf(it) }.getOrNull() } ?: ThemeMode.BLACK); private set
     var accent by mutableStateOf(settings.accent?.let { runCatching { Accent.valueOf(it) }.getOrNull() } ?: Accent.NARANJA); private set
+    var cellular by mutableStateOf(settings.cellular); private set
+    var sound by mutableStateOf(settings.sound); private set
+    var morning by mutableStateOf(settings.morning); private set
+    var evening by mutableStateOf(settings.evening); private set
+    var rainAlert by mutableStateOf(settings.rainAlert); private set
+    /** The places just taken out, for «Deshacer» (empty when there is nothing to undo). */
+    var undo by mutableStateOf(emptyList<Removed>()); private set
+    /** Called after places, alerts or «datos móviles» change: the activity updates the widgets and the background jobs. */
+    var onChange: () -> Unit = {}
 
     init { reload() }
 
     /** Reads places and saved forecasts again (after MCP changed them), keeping the place shown. */
     fun reload() {
+        reloadSettings()
         val keep = current?.id ?: places.selected
         shown = Places.shown(places.list(), places.here.takeIf { hereOn })
         index = shown.indexOfFirst { it.id == keep }.coerceAtLeast(0)
@@ -69,16 +82,23 @@ class ClimaState(kv: KeyValues, fetch: Fetch, private val launch: (suspend () ->
         refresh()
     }
 
+    /** Shows the place with [id] (a notification or a widget was tapped); unknown ids are ignored. */
+    fun show(id: Long) { shown.indexOfFirst { it.id == id }.takeIf { it >= 0 }?.let { page = Page.MAIN; select(it) } }
+
     /** A new forecast for the place shown when its saved one is old (or always with [force]). */
     fun refresh(force: Boolean = false) {
         val city = current ?: return
-        if (city.id in loading || (!force && forecasts[city.id]?.fresh(now()) == true)) return
+        val saved = forecasts[city.id]
+        if (city.id in loading || (!force && saved?.fresh(now()) == true)) return
+        // «Actualizar con datos móviles» off: on mobile data only a tap (or a place with nothing saved) asks.
+        if (!force && saved != null && !Schedule.mayUpdate(manual = false, metered = metered(), cellular = cellular)) return
         loading = loading + city.id
         launch {
             val out = service.forecast(city, force)
             out.forecast?.let { forecasts = forecasts + (city.id to it) }
             failed = if (out.failed) failed + city.id else failed - city.id
             loading = loading - city.id
+            if (!out.failed) onChange()
         }
     }
 
@@ -99,14 +119,28 @@ class ClimaState(kv: KeyValues, fetch: Fetch, private val launch: (suspend () ->
     fun add(city: City): Boolean {
         if (!places.add(city)) return false
         query = ""; results = emptyList()
-        reload(); select(shown.indexOfFirst { it.id == city.id }); page = Page.MAIN
+        reload(); select(shown.indexOfFirst { it.id == city.id }); page = Page.MAIN; onChange()
         return true
     }
 
-    fun remove(city: City) {
-        if (city.id == City.HERE) return changeHere(false)
-        places.remove(city.id); reload()
+    /** No room for one more saved place. */
+    val full get() = Places.full(shown.count { it.id != City.HERE })
+
+    fun remove(city: City) = removeAll(listOf(city))
+
+    /** Takes places out (a swipe or the selection); «Deshacer» puts them back. «Mi ubicación» is turned off instead. */
+    fun removeAll(cities: List<City>) {
+        if (cities.any { it.id == City.HERE }) changeHere(false)
+        val gone = places.take(cities.map { it.id }.filter { it != City.HERE })
+        if (gone.isNotEmpty()) undo = gone
+        reload(); onChange()
     }
+
+    fun undoRemove() { places.restore(undo); undo = emptyList(); reload(); onChange() }
+    fun forgetUndo() { undo = emptyList() }
+
+    /** The saved places in a new order (dragged in «Lugares»). */
+    fun reorder(ids: List<Long>) { places.order(ids.filter { it != City.HERE }); reload(); onChange() }
 
     fun move(city: City, by: Int) {
         val saved = places.list()
@@ -124,7 +158,18 @@ class ClimaState(kv: KeyValues, fetch: Fetch, private val launch: (suspend () ->
         if (moved && hereOn) { index = 0; refresh(force = true) }
     }
 
-    fun changeHere(on: Boolean) { hereOn = on; settings.here = on; reload(); if (on) index = 0 }
+    fun changeHere(on: Boolean) { hereOn = on; settings.here = on; reload(); if (on) index = 0; onChange() }
+    fun changeCellular(on: Boolean) { cellular = on; settings.cellular = on; onChange() }
+    fun changeSound(on: Boolean) { sound = on; settings.sound = on }
+    fun changeMorning(on: Boolean) { morning = on; settings.morning = on; onChange() }
+    fun changeEvening(on: Boolean) { evening = on; settings.evening = on; onChange() }
+    fun changeRainAlert(on: Boolean) { rainAlert = on; settings.rainAlert = on; onChange() }
+
+    /** Settings changed outside the screen (by an MCP tool): read them again. */
+    fun reloadSettings() {
+        morning = settings.morning; evening = settings.evening; rainAlert = settings.rainAlert; cellular = settings.cellular
+        sound = settings.sound; temp = settings.temp; wind = settings.wind
+    }
     fun changeTemp(u: TempUnit) { temp = u; settings.temp = u }
     fun changeWind(u: WindUnit) { wind = u; settings.wind = u }
     fun changeTheme(mode: ThemeMode) { themeMode = mode; settings.theme = mode.name }

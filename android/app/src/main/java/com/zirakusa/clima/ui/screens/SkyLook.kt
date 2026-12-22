@@ -12,16 +12,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.AcUnit
-import androidx.compose.material.icons.outlined.Bedtime
-import androidx.compose.material.icons.outlined.Cloud
-import androidx.compose.material.icons.outlined.FilterDrama
-import androidx.compose.material.icons.outlined.Grain
-import androidx.compose.material.icons.outlined.Thunderstorm
-import androidx.compose.material.icons.outlined.Umbrella
-import androidx.compose.material.icons.outlined.WbSunny
-import androidx.compose.material.icons.outlined.Dehaze
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -32,22 +22,36 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.Dp
 import com.zirakusa.clima.R
+import com.zirakusa.clima.data.Scene
 import com.zirakusa.clima.data.Sky
 import com.zirakusa.clima.data.Tip
 import kotlin.math.roundToInt
 
-/** The icon of a sky (moon instead of sun at night). */
-fun skyIcon(sky: Sky, day: Boolean = true): ImageVector = when (sky) {
-    Sky.CLEAR, Sky.MOSTLY_CLEAR -> if (day) Icons.Outlined.WbSunny else Icons.Outlined.Bedtime
-    Sky.PARTLY_CLOUDY -> Icons.Outlined.FilterDrama
-    Sky.CLOUDY -> Icons.Outlined.Cloud
-    Sky.FOG -> Icons.Outlined.Dehaze
-    Sky.DRIZZLE -> Icons.Outlined.Grain
-    Sky.RAIN, Sky.SHOWERS -> Icons.Outlined.Umbrella
-    Sky.SNOW -> Icons.Outlined.AcUnit
-    Sky.STORM -> Icons.Outlined.Thunderstorm
+/** Clima's own drawing of a sky (moon instead of sun at night); widgets and notifications use the same. */
+fun skyDrawable(sky: Sky, day: Boolean = true): Int = when (sky) {
+    Sky.CLEAR, Sky.MOSTLY_CLEAR -> if (day) R.drawable.ic_sky_sun else R.drawable.ic_sky_moon
+    Sky.PARTLY_CLOUDY -> if (day) R.drawable.ic_sky_partly else R.drawable.ic_sky_partly_night
+    Sky.CLOUDY -> R.drawable.ic_sky_cloud
+    Sky.FOG -> R.drawable.ic_sky_fog
+    Sky.DRIZZLE -> R.drawable.ic_sky_drizzle
+    Sky.RAIN, Sky.SHOWERS -> R.drawable.ic_sky_rain
+    Sky.SNOW -> R.drawable.ic_sky_snow
+    Sky.STORM -> R.drawable.ic_sky_storm
+}
+
+/** The icon of a sky, for the screens. */
+@Composable fun skyIcon(sky: Sky, day: Boolean = true): ImageVector = ImageVector.vectorResource(skyDrawable(sky, day))
+
+/** A widget's background, by scene. */
+fun sceneBackground(scene: Scene?): Int = when (scene) {
+    null -> R.drawable.bg_widget_empty
+    Scene.CLEAR_DAY -> R.drawable.bg_widget_clear_day; Scene.CLEAR_NIGHT -> R.drawable.bg_widget_clear_night
+    Scene.FEW_CLOUDS -> R.drawable.bg_widget_few_clouds; Scene.CLOUDY -> R.drawable.bg_widget_cloudy; Scene.FOG -> R.drawable.bg_widget_fog
+    Scene.LIGHT_RAIN -> R.drawable.bg_widget_light_rain; Scene.RAIN -> R.drawable.bg_widget_rain; Scene.STORM -> R.drawable.bg_widget_storm
+    Scene.SNOW -> R.drawable.bg_widget_snow
 }
 
 fun skyName(sky: Sky) = when (sky) {

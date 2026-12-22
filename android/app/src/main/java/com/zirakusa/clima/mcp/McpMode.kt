@@ -6,6 +6,8 @@ import android.os.Looper
 import androidx.core.content.edit
 import com.zirakusa.clima.BuildConfig
 import com.zirakusa.clima.Net
+import com.zirakusa.clima.background.Jobs
+import com.zirakusa.clima.background.Notices
 import com.zirakusa.clima.data.City
 import com.zirakusa.clima.data.Places
 import com.zirakusa.clima.data.Settings
@@ -49,6 +51,7 @@ object McpMode {
 
 /** The real places and Open‑Meteo for the tools: the same preferences as the screens; every change is shown. */
 class LiveData(context: Context) : WeatherData {
+    private val app = context.applicationContext
     private val values = SharedValues(context)
     private val places = Places(values)
     private val service = WeatherService(places, Net)
@@ -59,5 +62,12 @@ class LiveData(context: Context) : WeatherData {
     override suspend fun search(words: String) = service.search(words, Locale.getDefault().language)
     override fun add(city: City) = places.add(city).also { if (it) changed() }
     override fun remove(id: Long) = places.remove(id).also { if (it) changed() }
+    override fun move(id: Long, to: Int): Boolean {
+        if (places.list().none { it.id == id }) return false
+        places.move(id, to); changed(); return true
+    }
+    override fun settings() = Settings(values)
+    override fun notificationsAllowed() = Notices.allowed(app)
+    override fun settingsChanged() { Jobs.schedule(app); changed() }
     private fun changed() = main.post { McpMode.onChanged() }
 }
