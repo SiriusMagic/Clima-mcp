@@ -14,7 +14,15 @@ se ha probado aún en un teléfono real**: es lo primero.
   por horas.
 - Abrir la ciudad de un evento de Calendario.
 
+- **Actualizar al encender la pantalla:** desde Android 8 una app no recibe «pantalla encendida» con su receptor
+  declarado; haría falta un proceso siempre vivo o un servicio en primer plano, lo que gasta batería. Hoy los widgets
+  se refrescan cada hora (y con «Actualizar») y dicen la antigüedad del dato. Se revisará si Android ofrece una vía
+  barata.
+
 ## No se hará (con motivo)
+- **Notificación fija (permanente con el tiempo):** es opcional en la referencia y es decisión propia no tenerla: ocupa
+  la barra siempre, exige refrescos frecuentes en segundo plano (batería y datos) y lo mismo lo dan los widgets y los
+  resúmenes.
 - **Radar y mapa de lluvia:** Open‑Meteo no da teselas de radar; haría falta otro proveedor (y a menudo una clave).
 - **Avisos meteorológicos oficiales en texto:** Open‑Meteo no los ofrece en sus direcciones permitidas.
 - **Ubicación en segundo plano («permitir siempre»):** los widgets y avisos usan las coordenadas que Clima guardó la

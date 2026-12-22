@@ -30,8 +30,8 @@ Stone, Luma, Calculadora, Notas, Filem, Brújula, Nivel, Reloj, Calendario, Inic
 - **Añadir lugar:** búsqueda (Open‑Meteo), **ciudades populares** según la región del teléfono y **«Ubicación actual»**:
   la ubicación aproximada se pide solo al tocar ahí (o el interruptor de Ajustes), solo con Clima abierto. Nunca en
   segundo plano.
-- **Widgets propios (7):** mínimo 2×1, ahora 2×2, mañana 2×2, por horas 4×2, varios días 4×2, reloj y clima 4×2 y dos
-  lugares 4×2. Pintan el pronóstico guardado (con su antigüedad si es viejo), cada uno con su lugar (icono de flechas) y
+- **Widgets propios (8):** mínimo 2×1, ahora 2×2, mañana 2×2, por horas 4×2, varios días 4×2, reloj y clima 4×2, dos
+  lugares 4×2 e **índices de vida** 5×2 (temperatura y viaje, resfriado, ropa y deporte). Pintan el pronóstico guardado (con su antigüedad si es viejo), cada uno con su lugar (icono de flechas) y
   «Actualizar».
 - **Notificaciones (apagadas de fábrica):** resumen de la mañana (hacia las 8:00, hoy), de la noche (hacia las 20:00,
   mañana) y **aviso de lluvia** (probable en las próximas 2 horas, una vez por lluvia). Piden el permiso al encenderlas.
@@ -41,10 +41,16 @@ Stone, Luma, Calculadora, Notas, Filem, Brújula, Nivel, Reloj, Calendario, Inic
 - **Herramientas para Arka (IPC firmado):** lectura `weather_places`, `weather_now`, `weather_forecast` (16 días),
   `weather_search`, `weather_rain_next`, `weather_sun`, `weather_indices`, `weather_settings`; con escritura
   `weather_place_add`, `weather_place_remove`, `weather_place_move` y `weather_alert_set`. Módulo `weather_`.
+  `weather_place_remove` **no quita nada por sí sola**: muestra en el teléfono «¿Quitar …?» y el lugar solo se va si la
+  persona toca «Quitar» (sin notificaciones permitidas, no puede preguntar y lo dice).
 - **Resumen para Inicio:** «El clima» en la pantalla «Hoy» de Inicio, desde el pronóstico guardado.
-- **Internet:** solo a las dos direcciones fijas de Open‑Meteo (pronóstico y búsqueda), con las coordenadas de tus
-  lugares o lo que escribes al buscar. Con un widget o el aviso de lluvia, esa misma consulta se repite más o menos cada
-  hora en segundo plano (con «datos móviles» apagado, solo con Wi‑Fi). Sin anuncios, cuentas ni estadísticas.
+- **Internet:** solo a las dos direcciones fijas de Open‑Meteo. El pronóstico lleva las coordenadas de tus lugares y
+  `timezone=auto` (Open‑Meteo deduce la zona de las coordenadas); la búsqueda lleva lo que escribes (hasta 60
+  caracteres) y el idioma del teléfono. **En segundo plano** (también con Clima cerrado) esa misma consulta se repite
+  solo si hay un widget, el aviso de lluvia o un resumen encendido: más o menos cada hora con widget o aviso de lluvia,
+  y una vez hacia cada resumen. Con «Actualizar con datos móviles» apagado, **todos** esos trabajos (también
+  «Actualizar» del widget) esperan al Wi‑Fi; si Android los corre sin él, usan el pronóstico guardado. Sin anuncios,
+  cuentas ni estadísticas.
 - **Permisos:** internet, ver la conexión, ubicación aproximada (solo al pedirla), notificaciones (solo al encender un
   aviso) y «al iniciar» para que Android conserve los trabajos programados tras reiniciar.
 

@@ -8,9 +8,9 @@ Carpeta = package (`android/app/src/main/java/com/zirakusa/clima/`):
 | `ui/` | `ClimaState` (único dueño del estado: lugares, el mostrado, pronósticos, cargando/sin conexión, búsqueda y ajustes; el trabajo de internet va por `launch`) y `ClimaApp` (`AppActions`). |
 | `ui/screens/` | `WeatherScreen` (un lugar por página con puntos, tirar para actualizar, cabecera al desplazar, esqueleto, sin conexión, bienvenida), `WeatherParts` (ahora, consejos, lo destacado, `Pane`), `Charts` (24 horas y 16 días), `DetailCards` (detalles con frase, arco del sol, «Para tu día»), `SkyScene` (cielo animado en `Canvas`), `SkyLook` (iconos propios en `res/drawable/ic_sky_*`, nombres, degradados, `countUp`, `Bone`), `PlacesScreen` y `PlaceParts` (deslizar, elegir varios, `DragColumn`), `AddPlaceScreen`, `SettingsScreen`, `Parts`, `Chrome` y `SettingsParts`. |
 | `ui/theme/` | `Theme`: `ThemeMode` y `Accent` (naranja de fábrica) para las páginas; el tiempo siempre va sobre su cielo con texto blanco. |
-| `mcp/` | Herramientas para Arka por IPC firmado (`HubLinkProvider` sobre `familia` › hub, `FAMILIA.md` §3; `McpMode` las responde): `Tokens`, `WeatherTools` (lectura `weather_places`, `weather_now`, `weather_forecast`, `weather_search`, `weather_rain_next`, `weather_sun`, `weather_indices`, `weather_settings`; con escritura `weather_place_add`, `weather_place_remove`, `weather_place_move`, `weather_alert_set`; a través de `WeatherData`), `McpHandler`, `McpMode` (`LiveData`) y `HubLinkProvider` (módulo `weather_`). |
-| `widget/` | `Widgets` (7 `AppWidgetProvider` con `RemoteViews`, todos desde el pronóstico guardado; cada uno solo atiende sus propios ids), `WidgetConfigActivity`/`WidgetConfigScreen` (elegir el lugar; solo para ids de Clima) y `WidgetActions` (botón «Actualizar», no exportado). |
-| `background/` | `Jobs` (programador de trabajos de Android, sin alarmas exactas: cada hora con widgets o aviso de lluvia, mañana 8:00 y noche 20:00 si están encendidos; `UpdateJob` no exportado) y `Notices` (canales y notificaciones, solo con permiso). |
+| `mcp/` | Herramientas para Arka por IPC firmado (`HubLinkProvider` sobre `familia` › hub, `FAMILIA.md` §3; `McpMode` las responde): `Tokens`, `WeatherTools` (lectura `weather_places`, `weather_now`, `weather_forecast`, `weather_search`, `weather_rain_next`, `weather_sun`, `weather_indices`, `weather_settings`; con escritura `weather_place_add`, `weather_place_remove`, `weather_place_move`, `weather_alert_set`; a través de `WeatherData`), `McpHandler`, `McpMode` (`LiveData`), `RemoveAsk` (`weather_place_remove` pregunta en el teléfono; `RemovePlaceReceiver` no exportado quita solo tras el toque) y `HubLinkProvider` (módulo `weather_`). |
+| `widget/` | `Widgets` (8 `AppWidgetProvider` con `RemoteViews`, todos desde el pronóstico guardado; cada uno solo atiende sus propios ids), `WidgetConfigActivity`/`WidgetConfigScreen` (elegir el lugar; solo para ids de Clima) y `WidgetActions` (botón «Actualizar», no exportado). |
+| `background/` | `Jobs` (programador de trabajos de Android, sin alarmas exactas, según `Schedule.plan`: cada hora con widgets o aviso de lluvia, mañana 8:00 y noche 20:00 si están encendidos; todos piden Wi‑Fi con «datos móviles» apagado; `UpdateJob` no exportado) y `Notices` (canales y notificaciones, solo con permiso). |
 | `Net.kt` | El único acceso a internet para el tiempo: OkHttp, https, solo `Api.hosts`, 20 s y 2 MiB como mucho, sin redirecciones. |
 | `Location.kt` | `Here`: la posición aproximada con `LocationManager` (sin Google). |
 | `Summary.kt` | `SummaryLines` (pura, con prueba) y `SummaryProvider`: «El clima» para Inicio desde el pronóstico guardado, solo con la misma firma. |
@@ -22,7 +22,8 @@ Reglas:
 - Las pantallas de páginas usan `ClimaColors`; la del tiempo, blanco sobre `skyBrush`.
 - Archivos de pantalla de unas 150 líneas como mucho; si crece, se divide (`WeatherScreen` y `Widgets` pasan de 200: a
   dividir).
-- Internet en segundo plano: solo `Updater` › `Net`, hacia `Api.hosts`, y solo con widgets o avisos encendidos.
+- Internet en segundo plano: solo `Updater` › `Net`, hacia `Api.hosts`, y solo con un widget, el aviso de lluvia o un
+  resumen encendido; con «datos móviles» apagado, solo por Wi‑Fi (`Schedule.mayFetchInBackground`).
 
 ## Ajustes compartidos (módulo `familia/`)
 `android/familia` trae los Ajustes que toda la familia copia de Stone: Temas y personalización (`LookPage`: vista previa,
