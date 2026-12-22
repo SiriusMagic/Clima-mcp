@@ -54,7 +54,7 @@ Cada función, con su frase para Arka (o por qué no la tiene):
   público que Clima no tiene (`FamiliaApp(mcp = false)`), privacidad al día y archivo `LICENSE` (Apache 2.0).
 - Permisos nuevos: `POST_NOTIFICATIONS` (al encender un aviso) y `RECEIVE_BOOT_COMPLETED` (Android conserva los trabajos
   tras reiniciar). Sin ubicación en segundo plano, sin alarmas exactas, sin hosts nuevos.
-- Pruebas: 41 en la app (antes 17: nuevas `RulesTest`, `NewScreensTest`, `RemoveAskTest` y `BackgroundJobsTest`;
+- Pruebas: 42 en la app (antes 17: nuevas `RulesTest`, `NewScreensTest`, `RemoveAskTest`, `BackgroundJobsTest` y `WidgetDeleteTest`;
   `McpTest` ampliado) más las 33 del módulo `familia`; lint sin avisos.
 
 # Clima 0.6.2: estados y errores

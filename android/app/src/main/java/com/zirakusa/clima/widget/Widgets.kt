@@ -45,9 +45,12 @@ abstract class WeatherWidget(val kind: WidgetKind) : AppWidgetProvider() {
         Jobs.schedule(context)
     }
 
+    /**
+     * Forgets the place of widgets Android has removed. A widget really deleted is no longer among this app's ids, so
+     * an id that is still on the home screen (a broadcast from someone else) is ignored and keeps its place.
+     */
     override fun onDeleted(context: Context, ids: IntArray) {
-        val settings = Settings(SharedValues(context))
-        ids.forEach { settings.forgetWidget(it) }
+        Widgets.forget(context, ids)
     }
 
     override fun onEnabled(context: Context) = Jobs.schedule(context)
@@ -77,6 +80,13 @@ object Widgets {
     }
 
     fun count(context: Context) = ids(context).values.sumOf { it.size }
+
+    /** Forgets the chosen place of deleted widgets only: ids still placed by this app are left alone. */
+    fun forget(context: Context, deleted: IntArray) {
+        val live = ids(context).values.flatMap { it.asList() }.toSet()
+        val settings = Settings(SharedValues(context))
+        deleted.filter { it !in live }.forEach { settings.forgetWidget(it) }
+    }
 
     /** The kind of one of this app's widgets (null: not ours). */
     fun kindOf(context: Context, id: Int) = ids(context).entries.firstOrNull { id in it.value }?.key
