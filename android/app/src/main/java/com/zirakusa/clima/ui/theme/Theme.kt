@@ -94,7 +94,7 @@ object ClimaColors {
 
 /** This app for the family's shared settings (module `familia`, from Stone): name, version, repository and privacy. */
 @Composable private fun familiaApp() = FamiliaApp(stringResource(R.string.app_name), BuildConfig.VERSION_NAME, "SiriusMagic/clima-mcp",
-    stringResource(R.string.privacy_text))
+    stringResource(R.string.privacy_text), mcp = false)
 
 /** The app's colours, so the shared pages look like the rest of it. */
 @Composable private fun familiaColors() = ClimaColors.let { c ->
