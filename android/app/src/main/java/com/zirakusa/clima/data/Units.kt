@@ -5,7 +5,14 @@ import java.util.Locale
 import kotlin.math.roundToInt
 
 /** Ajustes › Temperatura. */
-enum class TempUnit(val symbol: String) { C("°C"), F("°F") }
+enum class TempUnit(val symbol: String) {
+    C("°C"), F("°F");
+    companion object {
+        /** Where Fahrenheit is the usual unit (the United States and nearby territories); everywhere else °C. */
+        private val FAHRENHEIT = setOf("US", "PR", "GU", "VI", "AS", "MP", "UM", "LR", "BS", "BZ", "KY", "PW", "FM", "MH")
+        fun defaultFor(country: String) = if (country.uppercase() in FAHRENHEIT) F else C
+    }
+}
 
 /** Ajustes › Viento. */
 enum class WindUnit(val symbol: String) { KMH("km/h"), MS("m/s"), MPH("mph") }
@@ -51,9 +58,10 @@ object Api {
         require(City.valid(lat, lon)) { "Bad coordinates" }
         return "$FORECAST?latitude=${"%.4f".format(Locale.ROOT, lat)}&longitude=${"%.4f".format(Locale.ROOT, lon)}" +
             "&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,is_day,precipitation,wind_speed_10m," +
-            "wind_direction_10m,pressure_msl,uv_index&hourly=temperature_2m,weather_code,precipitation_probability,is_day" +
-            "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset,uv_index_max" +
-            "&timezone=auto&forecast_days=7"
+            "wind_direction_10m,pressure_msl,uv_index&hourly=temperature_2m,weather_code,precipitation_probability,precipitation," +
+            "is_day,relative_humidity_2m,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min," +
+            "precipitation_probability_max,precipitation_sum,wind_speed_10m_max,sunrise,sunset,uv_index_max" +
+            "&timezone=auto&forecast_days=$DAYS"
     }
 
     fun search(words: String, language: String): String {
@@ -64,4 +72,6 @@ object Api {
     }
 
     const val SEARCH_MAX = 60
+    /** Open‑Meteo's forecast address gives up to 16 days: today and 15 more. */
+    const val DAYS = 16
 }

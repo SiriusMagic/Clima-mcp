@@ -16,15 +16,22 @@ enum class Sky(val key: String, vararg val codes: Int) {
 
 data class Now(val time: LocalDateTime, val temp: Double, val feels: Double, val humidity: Int, val sky: Sky, val day: Boolean,
     val precipitation: Double, val wind: Double, val windFrom: Int, val pressure: Double, val uv: Double)
-data class Hour(val time: LocalDateTime, val temp: Double, val sky: Sky, val rain: Int, val day: Boolean)
+/** One hour: [rain] is the chance (%), [mm] the amount; humidity and wind are 0 in forecasts saved before 1.0. */
+data class Hour(val time: LocalDateTime, val temp: Double, val sky: Sky, val rain: Int, val day: Boolean, val mm: Double = 0.0,
+    val humidity: Int = 0, val wind: Double = 0.0)
+/** One day: [rain] the highest chance (%), [mm] the day's total, [windMax] in km/h. */
 data class Day(val date: LocalDate, val sky: Sky, val max: Double, val min: Double, val rain: Int, val sunrise: LocalDateTime?,
-    val sunset: LocalDateTime?, val uv: Double)
+    val sunset: LocalDateTime?, val uv: Double, val mm: Double = 0.0, val windMax: Double = 0.0)
 
-/** One place's weather: now, by the hour and 7 days, in the place's own time ([zone]); [fetchedAt] says how fresh. */
+/** One place's weather: now, by the hour and up to 16 days, in the place's own time ([zone]); [fetchedAt] says how fresh. */
 data class Forecast(val now: Now, val hours: List<Hour>, val days: List<Day>, val zone: String, val fetchedAt: Long) {
     val today get() = days.firstOrNull { it.date == now.time.toLocalDate() } ?: days.firstOrNull()
     /** The next [count] hours from the current one. */
     fun nextHours(count: Int = 24) = hours.filter { !it.time.isBefore(now.time.withMinute(0)) }.take(count)
+    /** The day after today (the evening summary and the «Mañana» widget). */
+    val tomorrow get() = today?.let { t -> days.firstOrNull { it.date == t.date.plusDays(1) } }
+    /** The hours of one date. */
+    fun hoursOf(date: LocalDate) = hours.filter { it.time.toLocalDate() == date }
     fun fresh(at: Long) = at - fetchedAt in 0 until FRESH_MS
     fun age(at: Long) = ((at - fetchedAt) / 60_000).coerceAtLeast(0)
 
@@ -43,20 +50,23 @@ data class Forecast(val now: Now, val hours: List<Hour>, val days: List<Day>, va
             val ht = h.getJSONArray("time")
             val hours = (0 until ht.length()).map { i ->
                 Hour(LocalDateTime.parse(ht.getString(i)), h.getJSONArray("temperature_2m").getDouble(i), Sky.of(h.getJSONArray("weather_code").getInt(i)),
-                    h.optJSONArray("precipitation_probability").int(i), h.optJSONArray("is_day")?.optInt(i, 1) != 0)
+                    h.optJSONArray("precipitation_probability").int(i), h.optJSONArray("is_day")?.optInt(i, 1) != 0,
+                    h.optJSONArray("precipitation").num(i), h.optJSONArray("relative_humidity_2m").int(i), h.optJSONArray("wind_speed_10m").num(i))
             }
             val d = o.getJSONObject("daily")
             val dt = d.getJSONArray("time")
             val days = (0 until dt.length()).map { i ->
                 Day(LocalDate.parse(dt.getString(i)), Sky.of(d.getJSONArray("weather_code").getInt(i)), d.getJSONArray("temperature_2m_max").getDouble(i),
                     d.getJSONArray("temperature_2m_min").getDouble(i), d.optJSONArray("precipitation_probability_max").int(i),
-                    d.optJSONArray("sunrise").time(i), d.optJSONArray("sunset").time(i), d.optJSONArray("uv_index_max")?.optDouble(i, 0.0) ?: 0.0)
+                    d.optJSONArray("sunrise").time(i), d.optJSONArray("sunset").time(i), d.optJSONArray("uv_index_max").num(i),
+                    d.optJSONArray("precipitation_sum").num(i), d.optJSONArray("wind_speed_10m_max").num(i))
             }
             require(days.isNotEmpty() && hours.isNotEmpty())
             Forecast(now, hours, days, o.optString("timezone"), fetchedAt)
         } catch (e: Exception) { throw IllegalArgumentException("Not a forecast", e) }
 
         private fun JSONArray?.int(i: Int) = this?.optInt(i, 0) ?: 0
+        private fun JSONArray?.num(i: Int) = this?.optDouble(i, 0.0)?.takeIf { !it.isNaN() } ?: 0.0
         private fun JSONArray?.time(i: Int) = this?.optString(i)?.let { runCatching { LocalDateTime.parse(it) }.getOrNull() }
     }
 }
