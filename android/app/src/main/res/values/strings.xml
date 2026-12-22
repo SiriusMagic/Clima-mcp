@@ -72,7 +72,7 @@
     <string name="summary_title">El clima</string>
     <string name="summary_no_place">Abre Clima y añade tu ciudad</string>
     <string name="summary_open">Abre Clima para actualizar el pronóstico</string>
-    <string name="privacy_text">Clima no tiene anuncios, cuentas ni estadísticas. Para el pronóstico, el teléfono pide a Open‑Meteo (gratis, sin cuenta) el clima de las coordenadas de tus lugares, y lo que escribes al buscar una ciudad; nada más sale. Si tienes un widget o el aviso de lluvia, el teléfono repite esa misma consulta más o menos cada hora, también con Clima cerrado; los resúmenes y avisos se calculan en el teléfono. «Ubicación actual» es opcional y aproximada, solo con Clima abierto, sin servicios de Google: Clima nunca pide la ubicación en segundo plano. El sonido de fondo lo genera el teléfono; no se graba ni se descarga nada. Tus lugares, ajustes y pronósticos se guardan solo en este teléfono, fuera de las copias en la nube. Si activas la conexión con Arka (Gateway Hub, de la misma familia), las IA a las que Arka dé permiso pueden consultar el clima de tus lugares, ordenarlos, añadirlos o quitarlos y encender o apagar los avisos, por un canal interno del teléfono firmado por el mismo desarrollador. Datos del tiempo: Open‑Meteo.com, con licencia CC BY 4.0.</string>
+    <string name="privacy_text">Clima no tiene anuncios, cuentas ni estadísticas. Para el pronóstico, el teléfono pide a Open‑Meteo (gratis, sin cuenta) el clima de las coordenadas de tus lugares, con «timezone=auto» (Open‑Meteo deduce la zona horaria de las coordenadas; no se envía la tuya); al buscar una ciudad envía lo que escribes y el idioma del teléfono (por ejemplo «es»); nada más sale. Si tienes un widget, el aviso de lluvia o un resumen (mañana o noche), el teléfono repite esa misma consulta en segundo plano, también con Clima cerrado: más o menos cada hora con un widget o el aviso de lluvia, y una vez hacia cada resumen. Con «Actualizar con datos móviles» apagado, esas consultas en segundo plano solo van por Wi‑Fi; si no hay, se usa el pronóstico guardado. Los resúmenes y avisos se calculan en el teléfono. «Ubicación actual» es opcional y aproximada, solo con Clima abierto, sin servicios de Google: Clima nunca pide la ubicación en segundo plano. El sonido de fondo lo genera el teléfono; no se graba ni se descarga nada. Tus lugares, ajustes y pronósticos se guardan solo en este teléfono, fuera de las copias en la nube. Si activas la conexión con Arka (Gateway Hub, de la misma familia), las IA a las que Arka dé permiso pueden consultar el clima de tus lugares, ordenarlos, añadirlos, pedir quitarlos (solo se quitan si tocas «Quitar» en la notificación) y encender o apagar los avisos, por un canal interno del teléfono firmado por el mismo desarrollador. Datos del tiempo: Open‑Meteo.com, con licencia CC BY 4.0.</string>
     <string-array name="points"><item>N</item><item>NE</item><item>E</item><item>SE</item><item>S</item><item>SO</item><item>O</item><item>NO</item></string-array>
     <string-array name="uv_levels"><item>bajo</item><item>moderado</item><item>alto</item><item>muy alto</item><item>extremo</item></string-array>
     <string name="updated">Actualizado %1$s</string>
@@ -164,12 +164,15 @@
     <string name="notifications_denied">Sin permiso de notificaciones. Puedes darlo en los ajustes de Android.</string>
     <string name="data_sound">Datos y sonido</string>
     <string name="cellular">Actualizar con datos móviles</string>
-    <string name="cellular_hint">Si lo apagas, los widgets y los avisos esperan al Wi‑Fi</string>
+    <string name="cellular_hint">Si lo apagas, los widgets, los resúmenes y los avisos esperan al Wi‑Fi</string>
     <string name="sound">Sonido de fondo</string>
     <string name="sound_hint">Lluvia, tormenta o viento hechos por el teléfono, solo con Clima abierto</string>
-    <string name="widgets_note">Widgets: mantén pulsada la pantalla de inicio y busca Clima. Hay 7 tamaños y estilos; el icono de flechas cambia su lugar.</string>
+    <string name="widgets_note">Widgets: mantén pulsada la pantalla de inicio y busca Clima. Hay 8 tamaños y estilos; el icono de flechas cambia su lugar.</string>
     <string name="channel_daily">Resumen diario</string>
     <string name="channel_rain">Aviso de lluvia</string>
+    <string name="channel_arka">Peticiones de Arka</string>
+    <string name="remove_ask_title">¿Quitar %1$s?</string>
+    <string name="remove_ask_text">Arka pidió quitar %1$s de tus lugares. Solo se quita si tocas «Quitar».</string>
     <string name="brief_title">%1$s · %2$s: %3$s</string>
     <string name="brief_text">%1$d°–%2$d° · Viento %3$s · Humedad %4$d %%</string>
     <string-array name="brief_advice"><item>Lleva paraguas</item><item>Abrígate</item><item>Precaución: tiempo fuerte</item><item>Usa protector solar</item></string-array>
@@ -188,6 +191,8 @@
     <string name="widget_tomorrow_desc">El tiempo de mañana</string>
     <string name="widget_hourly_desc">Ahora y las próximas 6 horas</string>
     <string name="widget_days_desc">Ahora y los próximos 4 días</string>
+    <string name="widget_life">Índices de vida</string>
+    <string name="widget_life_desc">La temperatura y cuatro consejos: viaje, resfriado, ropa y deporte</string>
     <string name="widget_clock_desc">Hora, fecha y el tiempo</string>
     <string name="widget_two_desc">El tiempo de dos lugares, lado a lado</string>
     <string name="widget_pick">Toca para elegir un lugar</string>

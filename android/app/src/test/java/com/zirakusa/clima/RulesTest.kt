@@ -144,6 +144,23 @@ class RulesTest {
         assertFalse(s.morning || s.evening || s.sound); assertTrue(s.cellular)             // alerts and sound off by default
     }
 
+    /** Every background job and the network it waits for: none without a widget, alert or summary; Wi‑Fi only with «datos móviles» off. */
+    @Test fun backgroundJobsFollowTheSettings() {
+        val s = Settings(MapValues())
+        assertFalse(Schedule.plan(0, s).background)                                         // nothing on: no background internet
+        assertEquals(Schedule.Plan(true, false, false, Schedule.Network.ANY), Schedule.plan(2, s))
+        s.morning = true
+        assertEquals(Schedule.Plan(false, true, false, Schedule.Network.ANY), Schedule.plan(0, s))  // a summary alone is background use
+        assertTrue(Schedule.plan(0, s).background)
+        s.cellular = false; s.evening = true; s.rainAlert = true
+        assertEquals(Schedule.Plan(true, true, true, Schedule.Network.UNMETERED), Schedule.plan(0, s))
+        assertFalse(Schedule.mayFetchInBackground(metered = true, settings = s))           // a summary run late on mobile data: saved forecast
+        assertTrue(Schedule.mayFetchInBackground(metered = false, settings = s))
+        s.cellular = true
+        assertTrue(Schedule.mayFetchInBackground(metered = true, settings = s))
+        assertEquals(Schedule.Network.ANY, Schedule.plan(0, s).network)
+    }
+
     @Test fun indicesAndPopular() {
         val all = LifeIndex.all(f)
         assertEquals(9, all.size); assertEquals(3, all[LifeIndex.SUN]); assertEquals(2, all[LifeIndex.CLOTHES]); assertEquals(3, all[LifeIndex.CAR_WASH])

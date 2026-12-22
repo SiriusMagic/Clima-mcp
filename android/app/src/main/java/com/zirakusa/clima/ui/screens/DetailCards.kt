@@ -111,11 +111,14 @@ private fun indexInfo(i: LifeIndex) = when (i) {
 }
 
 /** The words of a level: risks (sun, cold, mosquitoes), clothes, or how good the day is for it. */
-@Composable fun indexLevel(i: LifeIndex, level: Int): String = stringArrayResource(when (i) {
+/** The words for the levels 0–3 of an index (also for the widget). */
+fun indexLevels(i: LifeIndex) = when (i) {
     LifeIndex.SUN, LifeIndex.COLD, LifeIndex.MOSQUITOES -> R.array.idx_risk
     LifeIndex.CLOTHES -> R.array.idx_clothes_levels
     else -> R.array.idx_good
-})[level.coerceIn(0, 3)]
+}
+
+@Composable fun indexLevel(i: LifeIndex, level: Int): String = stringArrayResource(indexLevels(i))[level.coerceIn(0, 3)]
 
 /** «Para tu día»: everyday advice from our own rules; a tap says how each is worked out. */
 @OptIn(ExperimentalLayoutApi::class)

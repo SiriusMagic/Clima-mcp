@@ -16,6 +16,7 @@ import com.zirakusa.clima.R
 import com.zirakusa.clima.background.Jobs
 import com.zirakusa.clima.background.Notices
 import com.zirakusa.clima.data.City
+import com.zirakusa.clima.data.LifeIndex
 import com.zirakusa.clima.data.Places
 import com.zirakusa.clima.data.Scene
 import com.zirakusa.clima.data.Settings
@@ -24,6 +25,8 @@ import com.zirakusa.clima.data.Units
 import com.zirakusa.clima.data.WidgetKind
 import com.zirakusa.clima.data.WidgetModel
 import com.zirakusa.clima.ui.screens.clock
+import com.zirakusa.clima.ui.screens.indexLevels
+import com.zirakusa.clima.ui.screens.indexName
 import com.zirakusa.clima.ui.screens.sceneBackground
 import com.zirakusa.clima.ui.screens.skyDrawable
 import com.zirakusa.clima.ui.screens.skyName
@@ -58,12 +61,13 @@ class HourlyWidget : WeatherWidget(WidgetKind.HOURLY)
 class DaysWidget : WeatherWidget(WidgetKind.DAYS)
 class ClockWidget : WeatherWidget(WidgetKind.CLOCK)
 class TwoWidget : WeatherWidget(WidgetKind.TWO)
+class LifeWidget : WeatherWidget(WidgetKind.LIFE)
 
 object Widgets {
     val providers = mapOf(
         WidgetKind.MINI to MiniWidget::class.java, WidgetKind.NOW to NowWidget::class.java, WidgetKind.TOMORROW to TomorrowWidget::class.java,
         WidgetKind.HOURLY to HourlyWidget::class.java, WidgetKind.DAYS to DaysWidget::class.java, WidgetKind.CLOCK to ClockWidget::class.java,
-        WidgetKind.TWO to TwoWidget::class.java,
+        WidgetKind.TWO to TwoWidget::class.java, WidgetKind.LIFE to LifeWidget::class.java,
     )
 
     /** This app's widgets on the home screen, by kind. */
@@ -97,6 +101,7 @@ object Widgets {
         WidgetKind.MINI -> R.layout.widget_mini; WidgetKind.NOW, WidgetKind.TOMORROW -> R.layout.widget_now
         WidgetKind.HOURLY -> R.layout.widget_hourly; WidgetKind.DAYS -> R.layout.widget_days
         WidgetKind.CLOCK -> R.layout.widget_clock; WidgetKind.TWO -> R.layout.widget_two
+        WidgetKind.LIFE -> R.layout.widget_life
     }
 
     /** What one widget shows now. Public for the tests (Robolectric reads the views back). */
@@ -180,13 +185,17 @@ private class Painter(private val c: Context, private val v: RemoteViews, privat
         val old = age(m)
         v.setViewVisibility(R.id.age, if (old != null) View.VISIBLE else View.GONE); v.setTextViewText(R.id.age, old.orEmpty())
         if (kind == WidgetKind.TOMORROW) { v.setViewVisibility(R.id.label, View.VISIBLE); v.setTextViewText(R.id.label, c.getString(R.string.tomorrow)) }
-        if (kind == WidgetKind.HOURLY || kind == WidgetKind.DAYS) v.setOnClickPendingIntent(R.id.refresh, Widgets.refresh(c, id))
+        if (kind == WidgetKind.HOURLY || kind == WidgetKind.DAYS || kind == WidgetKind.LIFE) v.setOnClickPendingIntent(R.id.refresh, Widgets.refresh(c, id))
         if (kind == WidgetKind.HOURLY) m.hours(6).forEachIndexed { i, h ->
             cell(i, "h", clock(h.time, h24), skyDrawable(h.sky, h.day), deg(h.temp))
         }
         if (kind == WidgetKind.DAYS) m.days(4).forEachIndexed { i, d ->
             cell(i, "d", d.date.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault()).replace(".", ""), skyDrawable(d.sky),
                 "${Units.temp(d.max, s.temp)}°/${Units.temp(d.min, s.temp)}°")
+        }
+        if (kind == WidgetKind.LIFE) LifeIndex.WIDGET.forEachIndexed { i, index ->
+            v.setTextViewText(LIFE[i][0], c.getString(indexName(index)))
+            v.setTextViewText(LIFE[i][1], c.resources.getStringArray(indexLevels(index))[LifeIndex.level(index, f).coerceIn(0, 3)])
         }
     }
 
@@ -197,6 +206,7 @@ private class Painter(private val c: Context, private val v: RemoteViews, privat
 
     companion object {
         private val HOURS = arrayOf(intArrayOf(R.id.h0_t, R.id.h0_i, R.id.h0_v), intArrayOf(R.id.h1_t, R.id.h1_i, R.id.h1_v), intArrayOf(R.id.h2_t, R.id.h2_i, R.id.h2_v), intArrayOf(R.id.h3_t, R.id.h3_i, R.id.h3_v), intArrayOf(R.id.h4_t, R.id.h4_i, R.id.h4_v), intArrayOf(R.id.h5_t, R.id.h5_i, R.id.h5_v))
+        private val LIFE = arrayOf(intArrayOf(R.id.x0_t, R.id.x0_v), intArrayOf(R.id.x1_t, R.id.x1_v), intArrayOf(R.id.x2_t, R.id.x2_v), intArrayOf(R.id.x3_t, R.id.x3_v))
         private val DAYS = arrayOf(intArrayOf(R.id.d0_t, R.id.d0_i, R.id.d0_v), intArrayOf(R.id.d1_t, R.id.d1_i, R.id.d1_v), intArrayOf(R.id.d2_t, R.id.d2_i, R.id.d2_v), intArrayOf(R.id.d3_t, R.id.d3_i, R.id.d3_v))
     }
 

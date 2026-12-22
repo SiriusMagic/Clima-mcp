@@ -27,6 +27,8 @@ class McpTest {
     private val settings = com.zirakusa.clima.data.Settings(values)
     private var allowed = true
     private var changed = 0
+    private var canAsk = true
+    private val asked = mutableListOf<Long>()
     private val net = Fixtures.Internet()
     private val service = WeatherService(places, net) { 1_000L }
     private val data = object : WeatherData {
@@ -35,7 +37,7 @@ class McpTest {
         override suspend fun forecast(city: City) = service.forecast(city)
         override suspend fun search(words: String) = service.search(words, "es")
         override fun add(city: City) = places.add(city)
-        override fun remove(id: Long) = places.remove(id)
+        override fun askToRemove(city: City) = canAsk.also { if (it) asked += city.id }
         override fun move(id: Long, to: Int) = places.list().any { it.id == id }.also { if (it) places.move(id, to) }
         override fun settings() = settings
         override fun notificationsAllowed() = allowed
@@ -84,8 +86,9 @@ class McpTest {
         val f = ok("weather_forecast", JSONObject().put("place", 3652462).put("days", 3).put("hours", 2))
         assertEquals(3, f.getJSONArray("days").length()); assertEquals(2, f.getJSONArray("hours").length())
         assertEquals("2026-11-22", f.getJSONArray("days").getJSONObject(1).getString("date"))
-        assertEquals(3652462L, ok("weather_place_remove", JSONObject().put("id", 3652462)).getLong("removed"))
-        assertTrue(places.list().isEmpty())
+        val remove = ok("weather_place_remove", JSONObject().put("id", 3652462))          // it only asks on the phone
+        assertTrue(remove.getBoolean("asked")); assertFalse(remove.getBoolean("removed"))
+        assertEquals(listOf(3652462L), asked); assertEquals(1, places.list().size)
         assertTrue(net.asked.all { it.startsWith("https://api.open-meteo.com/") || it.startsWith("https://geocoding-api.open-meteo.com/") })
     }
 
@@ -106,6 +109,9 @@ class McpTest {
         addQuito()
         assertEquals("NOT_FOUND", code("weather_now", JSONObject().put("place", "Lima")))
         assertEquals("NOT_FOUND", code("weather_place_remove", JSONObject().put("id", 99)))
+        canAsk = false                                                                          // notifications off
+        assertEquals("CANNOT_ASK", code("weather_place_remove", JSONObject().put("id", 3652462)))
+        canAsk = true; assertTrue(asked.isEmpty()); assertEquals(1, places.list().size)
         assertEquals("UNKNOWN_TOOL", code("weather_fetch_url"))
         assertEquals("READ_ONLY", code("weather_place_remove", JSONObject().put("id", 3652462), reader))
         assertEquals("READ_ONLY", code("weather_place_add", JSONObject().put("id", 1).put("name", "X").put("latitude", 0).put("longitude", 0), reader))

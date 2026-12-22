@@ -2,7 +2,7 @@ package com.zirakusa.clima.data
 
 /** The home-screen widgets, by size: what each shows (painted from the saved forecasts only). */
 enum class WidgetKind(val key: String) {
-    MINI("mini"), NOW("now"), TOMORROW("tomorrow"), HOURLY("hourly"), DAYS("days"), CLOCK("clock"), TWO("two")
+    MINI("mini"), NOW("now"), TOMORROW("tomorrow"), HOURLY("hourly"), DAYS("days"), CLOCK("clock"), TWO("two"), LIFE("life")
 }
 
 /**

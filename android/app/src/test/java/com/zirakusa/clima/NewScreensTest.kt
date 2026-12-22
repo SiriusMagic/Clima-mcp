@@ -176,6 +176,10 @@ class NewScreensTest {
         assertEquals("10:00", text(WidgetKind.HOURLY, 0, R.id.h0_t))
         assertEquals("Quito", text(WidgetKind.CLOCK, 0, R.id.city))
         assertEquals("Añadir segundo lugar", text(WidgetKind.TWO, 0, R.id.c1_desc))
+        assertEquals("Viaje", text(WidgetKind.LIFE, 0, R.id.x0_t))                       // «Índices de vida»
+        assertEquals("Ropa", text(WidgetKind.LIFE, 0, R.id.x2_t))
+        assertEquals("Abrigo", text(WidgetKind.LIFE, 0, R.id.x2_v))                      // sensación 13°
+        assertEquals("14°", text(WidgetKind.LIFE, 0, R.id.temp))
         Settings(kv).setWidgetPlace(5, 999)                                              // a place removed since
         assertEquals("Quito", text(WidgetKind.NOW, 0, R.id.city))
     }
@@ -191,6 +195,7 @@ class NewScreensTest {
         }
         val privacy = app.getString(R.string.privacy_text)
         assertTrue(privacy.contains("CC BY 4.0")); assertFalse(privacy.contains("relay"))
+        assertTrue(privacy.contains("timezone=auto") && privacy.contains("idioma") && privacy.contains("resumen") && privacy.contains("Wi‑Fi"))
         assertTrue(java.io.File("../../LICENSE").readText().contains("Apache License"))
     }
 }

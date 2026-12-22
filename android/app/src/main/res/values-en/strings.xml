@@ -71,7 +71,7 @@
     <string name="summary_title">The weather</string>
     <string name="summary_no_place">Open Clima and add your city</string>
     <string name="summary_open">Open Clima to update the forecast</string>
-    <string name="privacy_text">Clima has no ads, accounts or analytics. For the forecast, the phone asks Open‑Meteo (free, no account) for the weather at your places\' coordinates, and sends what you type when searching a city; nothing else leaves. With a widget or the rain alert, the phone repeats that same request about every hour, also while Clima is closed; summaries and alerts are worked out on the phone. «Current location» is optional and approximate, only while Clima is open, without Google services: Clima never asks for the location in the background. The ambient sound is made by the phone; nothing is recorded or downloaded. Your places, settings and forecasts are kept only on this phone, out of cloud backups. If you turn on the link with Arka (Gateway Hub, of the same family), the AIs Arka allows can check your places\' weather, order, add or remove them and turn alerts on or off, through a channel inside the phone signed by the same developer. Weather data: Open‑Meteo.com, licensed CC BY 4.0.</string>
+    <string name="privacy_text">Clima has no ads, accounts or analytics. For the forecast, the phone asks Open‑Meteo (free, no account) for the weather at your places\' coordinates, with «timezone=auto» (Open‑Meteo works out the time zone from the coordinates; yours is not sent); when searching a city it sends what you type and the phone\'s language (for example «en»); nothing else leaves. With a widget, the rain alert or a summary (morning or evening), the phone repeats that same request in the background, also while Clima is closed: about every hour with a widget or the rain alert, and once before each summary. With «Update on mobile data» off, those background requests only go over Wi‑Fi; without it, the saved forecast is used. Summaries and alerts are worked out on the phone. «Current location» is optional and approximate, only while Clima is open, without Google services: Clima never asks for the location in the background. The ambient sound is made by the phone; nothing is recorded or downloaded. Your places, settings and forecasts are kept only on this phone, out of cloud backups. If you turn on the link with Arka (Gateway Hub, of the same family), the AIs Arka allows can check your places\' weather, order and add them, ask to remove them (they go only if you tap «Remove» in the notification) and turn alerts on or off, through a channel inside the phone signed by the same developer. Weather data: Open‑Meteo.com, licensed CC BY 4.0.</string>
     <string-array name="points"><item>N</item><item>NE</item><item>E</item><item>SE</item><item>S</item><item>SW</item><item>W</item><item>NW</item></string-array>
     <string-array name="uv_levels"><item>low</item><item>moderate</item><item>high</item><item>very high</item><item>extreme</item></string-array>
     <string name="updated">Updated %1$s</string>
@@ -163,12 +163,15 @@
     <string name="notifications_denied">No notification permission. You can allow it in Android\'s settings.</string>
     <string name="data_sound">Data and sound</string>
     <string name="cellular">Update on mobile data</string>
-    <string name="cellular_hint">When off, widgets and alerts wait for Wi‑Fi</string>
+    <string name="cellular_hint">When off, widgets, summaries and alerts wait for Wi‑Fi</string>
     <string name="sound">Ambient sound</string>
     <string name="sound_hint">Rain, storm or wind made by the phone, only while Clima is open</string>
-    <string name="widgets_note">Widgets: long-press the home screen and look for Clima. There are 7 sizes and styles; the arrows icon changes the place.</string>
+    <string name="widgets_note">Widgets: long-press the home screen and look for Clima. There are 8 sizes and styles; the arrows icon changes the place.</string>
     <string name="channel_daily">Daily summary</string>
     <string name="channel_rain">Rain alert</string>
+    <string name="channel_arka">Requests from Arka</string>
+    <string name="remove_ask_title">Remove %1$s?</string>
+    <string name="remove_ask_text">Arka asked to remove %1$s from your places. It goes only if you tap «Remove».</string>
     <string name="brief_title">%1$s · %2$s: %3$s</string>
     <string name="brief_text">%1$d°–%2$d° · Wind %3$s · Humidity %4$d %%</string>
     <string-array name="brief_advice"><item>Take an umbrella</item><item>Wrap up warm</item><item>Take care: rough weather</item><item>Wear sunscreen</item></string-array>
@@ -187,6 +190,8 @@
     <string name="widget_tomorrow_desc">Tomorrow\'s weather</string>
     <string name="widget_hourly_desc">Now and the next 6 hours</string>
     <string name="widget_days_desc">Now and the next 4 days</string>
+    <string name="widget_life">Everyday indices</string>
+    <string name="widget_life_desc">The temperature and four tips: travel, cold, clothes and sport</string>
     <string name="widget_clock_desc">Time, date and the weather</string>
     <string name="widget_two_desc">The weather of two places, side by side</string>
     <string name="widget_pick">Tap to choose a place</string>

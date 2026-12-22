@@ -9,6 +9,9 @@ enum class LifeIndex(val key: String) {
     DRIVING("driving"), CAR_WASH("car_wash"), MOSQUITOES("mosquitoes");
 
     companion object {
+        /** The four the «Índices de vida» widget shows. */
+        val WIDGET = listOf(TRAVEL, COLD, CLOTHES, SPORT)
+
         fun all(f: Forecast): Map<LifeIndex, Int> = entries.associateWith { level(it, f) }
 
         fun level(index: LifeIndex, f: Forecast): Int {

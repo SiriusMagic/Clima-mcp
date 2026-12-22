@@ -6,8 +6,10 @@ import android.app.job.JobScheduler
 import android.app.job.JobService
 import android.content.ComponentName
 import android.content.Context
+import android.net.ConnectivityManager
 import androidx.core.content.edit
 import com.zirakusa.clima.Net
+import com.zirakusa.clima.data.Fetch
 import com.zirakusa.clima.data.Schedule
 import com.zirakusa.clima.data.Settings
 import com.zirakusa.clima.data.SharedValues
@@ -18,13 +20,15 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import java.io.IOException
 import java.time.ZoneId
 import java.util.Locale
 
 /**
  * The background work, with Android's own job scheduler (inexact, battery-friendly; no extra library and no exact
  * alarms): an hourly update while there is a widget or the rain alert, and the morning and evening summaries in a
- * one-hour window. With «Actualizar con datos móviles» off the hourly update waits for an unmetered network.
+ * one-hour window. With «Actualizar con datos móviles» off every job (hourly, summaries and a widget's «Actualizar»)
+ * waits for an unmetered network, and a job that runs anyway on mobile data uses the saved forecast ([Schedule.plan]).
  */
 object Jobs {
     const val REFRESH = 7101
@@ -39,8 +43,9 @@ object Jobs {
         val js = app.getSystemService(JobScheduler::class.java) ?: return
         val settings = Settings(SharedValues(app))
         val prefs = app.getSharedPreferences(FILE, Context.MODE_PRIVATE)
-        val net = if (settings.cellular) JobInfo.NETWORK_TYPE_ANY else JobInfo.NETWORK_TYPE_UNMETERED
-        if (Schedule.needsRefresh(Widgets.count(app), settings)) {
+        val plan = Schedule.plan(Widgets.count(app), settings)
+        val net = type(plan.network)
+        if (plan.refresh) {
             // Scheduling again would restart the hour: only when it is missing or its network rule changed.
             if (js.getPendingJob(REFRESH) == null || prefs.getInt("net", -1) != net) {
                 js.schedule(JobInfo.Builder(REFRESH, component(app)).setPeriodic(Schedule.REFRESH_MS, 15 * 60_000L)
@@ -48,32 +53,39 @@ object Jobs {
                 prefs.edit { putInt("net", net) }
             }
         } else js.cancel(REFRESH)
-        daily(app, js, MORNING, settings.morning, Schedule.MORNING_HOUR)
-        daily(app, js, EVENING, settings.evening, Schedule.EVENING_HOUR)
+        // A summary already waiting keeps its time, unless its network rule changed.
+        val again = prefs.getInt("daily_net", -1) != net
+        daily(app, js, MORNING, plan.morning, Schedule.MORNING_HOUR, net, again)
+        daily(app, js, EVENING, plan.evening, Schedule.EVENING_HOUR, net, again)
+        prefs.edit { putInt("daily_net", net) }
     }
 
-    /** «Actualizar» on a widget: one update as soon as there is internet. */
+    private fun type(n: Schedule.Network) = if (n == Schedule.Network.ANY) JobInfo.NETWORK_TYPE_ANY else JobInfo.NETWORK_TYPE_UNMETERED
+    private fun network(context: Context) = type(Schedule.plan(0, Settings(SharedValues(context))).network)
+
+    /** «Actualizar» on a widget: one update as soon as there is internet (Wi‑Fi only with «datos móviles» off). */
     fun now(context: Context) {
         val app = context.applicationContext
         app.getSystemService(JobScheduler::class.java)?.schedule(JobInfo.Builder(NOW, component(app))
-            .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY).build())
+            .setRequiredNetworkType(network(app)).build())
     }
 
-    private fun daily(context: Context, js: JobScheduler, id: Int, on: Boolean, hour: Int, force: Boolean = false) {
+    private fun daily(context: Context, js: JobScheduler, id: Int, on: Boolean, hour: Int, net: Int, force: Boolean) {
         if (!on) return js.cancel(id)
         if (!force && js.getPendingJob(id) != null) return
         val wait = (Schedule.next(System.currentTimeMillis(), hour, ZoneId.systemDefault()) - System.currentTimeMillis()).coerceAtLeast(0)
-        // No network rule: without internet the summary still comes, from the saved forecast.
+        // The deadline lets the summary come even without that network: then it uses the saved forecast (see [run]).
         js.schedule(JobInfo.Builder(id, component(context)).setMinimumLatency(wait).setOverrideDeadline(wait + Schedule.WINDOW_MS)
-            .setPersisted(true).build())
+            .setRequiredNetworkType(net).setPersisted(true).build())
     }
 
     internal fun next(context: Context, id: Int) {
         val app = context.applicationContext
         val js = app.getSystemService(JobScheduler::class.java) ?: return
         val s = Settings(SharedValues(app))
-        if (id == MORNING) daily(app, js, id, s.morning, Schedule.MORNING_HOUR, force = true)
-        if (id == EVENING) daily(app, js, id, s.evening, Schedule.EVENING_HOUR, force = true)
+        val net = network(app)
+        if (id == MORNING) daily(app, js, id, s.morning, Schedule.MORNING_HOUR, net, force = true)
+        if (id == EVENING) daily(app, js, id, s.evening, Schedule.EVENING_HOUR, net, force = true)
     }
 
     private fun component(context: Context) = ComponentName(context, UpdateJob::class.java)
@@ -81,7 +93,11 @@ object Jobs {
     /** Runs one job: updates through [Net] (Open‑Meteo only), repaints the widgets and posts what [Updater] says. */
     suspend fun run(context: Context, id: Int) {
         val kind = when (id) { MORNING -> Updater.Kind.MORNING; EVENING -> Updater.Kind.EVENING; else -> Updater.Kind.REFRESH }
-        val notices = Updater(SharedValues(context), Net, country = Locale.getDefault().country).run(kind, Widgets.places(context))
+        val values = SharedValues(context)
+        val metered = context.getSystemService(ConnectivityManager::class.java)?.isActiveNetworkMetered ?: true
+        // On mobile data with «datos móviles» off nothing is fetched: the saved forecasts answer.
+        val fetch = if (Schedule.mayFetchInBackground(metered, Settings(values))) Net else Fetch { throw IOException("Wi‑Fi only") }
+        val notices = Updater(values, fetch, country = Locale.getDefault().country).run(kind, Widgets.places(context))
         Widgets.paintAll(context)
         notices.forEach { Notices.post(context, it) }
     }

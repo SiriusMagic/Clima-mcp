@@ -77,4 +77,22 @@ object Schedule {
 
     /** Whether an automatic update may use the internet now (a tap on «Actualizar» always may). */
     fun mayUpdate(manual: Boolean, metered: Boolean, cellular: Boolean) = manual || !metered || cellular
+
+    /** The network a background job waits for: any, or only an unmetered one (Wi‑Fi) with «datos móviles» off. */
+    enum class Network { ANY, UNMETERED }
+
+    /** Which background jobs exist and the network every one of them waits for. */
+    data class Plan(val refresh: Boolean, val morning: Boolean, val evening: Boolean, val network: Network) {
+        /** Whether Clima uses the internet in the background at all (a widget, the rain alert or a summary). */
+        val background get() = refresh || morning || evening
+    }
+
+    fun plan(widgets: Int, settings: Settings) = Plan(needsRefresh(widgets, settings), settings.morning, settings.evening,
+        if (settings.cellular) Network.ANY else Network.UNMETERED)
+
+    /**
+     * Whether a job that is running may fetch: Android may run a summary at the end of its window without its network
+     * rule, so on a metered network with «datos móviles» off it uses the saved forecast instead.
+     */
+    fun mayFetchInBackground(metered: Boolean, settings: Settings) = mayUpdate(manual = false, metered = metered, cellular = settings.cellular)
 }

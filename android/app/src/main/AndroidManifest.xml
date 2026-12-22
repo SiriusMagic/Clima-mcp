@@ -105,6 +105,10 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_days" />
         </receiver>
+        <receiver android:name=".widget.LifeWidget" android:exported="true" android:label="@string/widget_life">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_life" />
+        </receiver>
         <receiver android:name=".widget.ClockWidget" android:exported="true" android:label="@string/widget_clock">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_clock" />
@@ -114,6 +118,8 @@
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_two" />
         </receiver>
         <!-- «Actualizar» on a widget: only this app's own buttons (not exported). -->
+        <!-- «Quitar» in the notification that weather_place_remove posts: only Clima's own PendingIntent reaches it. -->
+        <receiver android:name=".mcp.RemovePlaceReceiver" android:exported="false" />
         <receiver android:name=".widget.WidgetActions" android:exported="false" />
         <!-- «Lugar del widget»: the launcher opens it when a widget is added; it accepts only this app's widget ids. -->
         <activity android:name=".widget.WidgetConfigActivity" android:exported="true" android:theme="@android:style/Theme.Material.NoActionBar">
