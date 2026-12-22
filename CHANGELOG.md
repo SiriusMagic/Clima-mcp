@@ -1,3 +1,51 @@
+# Clima 1.0.0: widgets, avisos, 16 días y nueva pantalla
+
+> **No probado en un teléfono real.** Todo pasa las pruebas automáticas (unidad y Robolectric, con respuestas guardadas
+> de Open‑Meteo, sin internet), pero nada de esta versión se ha probado aún en un teléfono.
+
+> **Hay que desinstalar una vez.** El APK está firmado con otra clave de depuración que 0.6.2: Android no lo instala
+> encima. Desinstala Clima y luego instala 1.0.0; **se pierden los lugares guardados y los ajustes**. La conexión con
+> Arka y el resumen para Inicio exigen la misma firma en todas las apps de la familia.
+
+Cada función, con su frase para Arka (o por qué no la tiene):
+
+- **Widgets (7, diseño propio):** mínimo 2×1, ahora 2×2, mañana 2×2, por horas 4×2, varios días 4×2, reloj y clima 4×2
+  y dos lugares 4×2; pintan el pronóstico guardado (dicen su antigüedad si es viejo), «Toca para elegir un lugar» sin
+  lugar, icono de flechas para cambiar su lugar y botón «Actualizar». *Sin frase:* los widgets se ponen con el dedo en
+  la pantalla de inicio; Arka no puede colocarlos.
+- **Resumen de la mañana y de la noche** (hacia las 8:00 el día de hoy, hacia las 20:00 el de mañana) y **aviso de
+  lluvia** (probable en 2 horas, una vez por lluvia), apagados de fábrica, con el programador de trabajos de Android
+  (inexacto, sin alarmas exactas) y solo hacia Open‑Meteo. *Arka:* «Avísame si va a llover» → `weather_alert_set`;
+  «¿Qué avisos tengo en Clima?» → `weather_settings`.
+- **¿Va a llover?** *Arka:* «¿Va a llover en Quito en las próximas horas?» → `weather_rain_next`.
+- **16 días** (hoy y 15 más) con **lluvia en mm** y gráficas por horas y por días. *Arka:* «¿Qué tiempo hará en Cuenca
+  la semana que viene?» → `weather_forecast` (`days` hasta 16, con `precipitation_mm`).
+- **Línea horaria** con amanecer y atardecer intercalados, marca de mañana y frase de cambio («Lluvia hacia las 14:00»).
+  *Arka:* «¿A qué hora empieza a llover?» → `weather_rain_next` (`next_24h`).
+- **Arco del sol** y horas de luz. *Arka:* «¿A qué hora se pone el sol hoy?» → `weather_sun`.
+- **Frases en los detalles** (lluvia, viento Beaufort, UV, humedad) y **lo destacado del día**. *Arka:* «¿Hace mucho
+  viento?» → `weather_now` (`levels`, `highlight`).
+- **Para tu día:** 9 consejos con reglas propias. *Arka:* «¿Es buen día para lavar el coche?» → `weather_indices`.
+- **Cielo animado** dibujado por el teléfono (respeta «quitar animaciones»). *Sin frase:* es solo dibujo.
+- **Sonido de fondo** opcional (lluvia, tormenta, viento), generado en el teléfono, sin grabaciones; apagado de fábrica
+  y solo con Clima abierto. *Sin frase:* se oye con la app delante; encenderlo desde la IA no tendría efecto.
+- **Lugares:** deslizar para quitar con «Deshacer», pulsación larga para elegir varios y quitarlos, arrastrar para
+  ordenar, máximo 10 (quien tenía más los conserva). *Arka:* «Pon Loja la primera» → `weather_place_move`; «Quita
+  Quito» → `weather_place_remove`. Deshacer y la selección múltiple son gestos de pantalla: *sin frase propia*.
+- **Añadir lugar** separado, con **ciudades populares** según la región y **«Ubicación actual»** (la ubicación se pide
+  solo al tocar). *Arka:* «Añade Guayaquil» → `weather_search` + `weather_place_add` (ya existían).
+- **Navegación:** tirar para actualizar, cabecera con la temperatura al desplazar, puntos con pin para «Mi ubicación».
+  *Sin frase:* gestos de pantalla.
+- **Actualizar con datos móviles** (encendido de fábrica): apagado, las actualizaciones automáticas esperan al Wi‑Fi.
+  *Arka:* «¿Clima usa datos móviles?» → `weather_settings` (solo lectura: cambiarlo es cosa de la persona).
+- **°F de fábrica** solo con región de EE. UU. o territorios afines. *Sin frase nueva:* `weather_settings` lo dice.
+- **Textos legales veraces:** licencias propias con Open‑Meteo (CC BY 4.0) y OkHttp, términos sin las líneas de enlace
+  público que Clima no tiene (`FamiliaApp(mcp = false)`), privacidad al día y archivo `LICENSE` (Apache 2.0).
+- Permisos nuevos: `POST_NOTIFICATIONS` (al encender un aviso) y `RECEIVE_BOOT_COMPLETED` (Android conserva los trabajos
+  tras reiniciar). Sin ubicación en segundo plano, sin alarmas exactas, sin hosts nuevos.
+- Pruebas: 37 en la app (antes 17: nuevas `RulesTest` y `NewScreensTest`, `McpTest` ampliado) más las 33 del módulo
+  `familia`; lint sin avisos.
+
 # Clima 0.6.2: estados y errores
 
 - **Sin conexión:** en el tiempo y en Lugares aparece arriba una franja «Sin conexión» mientras el teléfono no tiene internet (el pronóstico guardado se sigue viendo).
