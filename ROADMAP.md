@@ -5,7 +5,7 @@ arco del sol, fondos animados, sonido de fondo, gestión de lugares con deslizar
 se ha probado aún en un teléfono real**: es lo primero.
 
 ## Pendiente
-- **Probar 1.0.0 en un teléfono real** (widgets en varios lanzadores, notificaciones a su hora, sonido, gestos).
+- **Probar 1.0.1 en un teléfono real** (confirmar que se quita un lugar, conexión con Arka tras actualizar, widgets en varios lanzadores, notificaciones a su hora, sonido, gestos).
 - **Calidad del aire y polen** — *pendiente de que el dueño amplíe la excepción*: Open‑Meteo los da en otra dirección
   (`air-quality-api.open-meteo.com`), que no está en `Api.hosts`. Clima no la usa hasta que el dueño la permita.
 - Firmar todas las apps de la familia con la misma clave, para que la actualización no obligue a desinstalar y Arka e

@@ -1,5 +1,7 @@
 package com.zirakusa.clima.mcp
 
+import com.zirakusa.clima.data.Ask
+import com.zirakusa.clima.data.Asked
 import com.zirakusa.clima.data.Advice
 import com.zirakusa.clima.data.Api
 import com.zirakusa.clima.data.City
@@ -27,8 +29,8 @@ interface WeatherData {
     suspend fun search(words: String): List<City>
     /** false when the list is full. */
     fun add(city: City): Boolean
-    /** Asks on the phone whether to remove a saved place (only the person's tap removes it); false when it cannot ask. */
-    fun askToRemove(city: City): Boolean
+    /** Leaves [ask] waiting for the person, who answers inside Clima: a tool never removes. */
+    fun ask(ask: Ask): Asked
     /** Puts a saved place at [to] (0 = first saved place); false when there is no such place. */
     fun move(id: Long, to: Int): Boolean
     /** Clima's settings (units, «datos móviles», sound, notifications). */
@@ -58,7 +60,7 @@ object WeatherTools {
     private val place = "place" to prop("string", "A saved place: its id or name (default: the one shown in Clima).")
 
     val tools = listOf(
-        Tool("weather_places", "The places saved in Clima, in order, and which one is shown.", false, schema(emptyList())),
+        Tool("weather_places", "The places saved in Clima, in order, and which one is shown. «Mi ubicación» comes without coordinates.", false, schema(emptyList())),
         Tool("weather_now", "The weather now at a saved place: temperature, feels like, sky, humidity, wind, UV, today's max/min, " +
             "rain chance and tips (umbrella, sunscreen…). Metric units.", false, schema(emptyList(), place)),
         Tool("weather_forecast", "The forecast of a saved place: by day (up to ${Api.DAYS}: today and 15 more) and by hour (up to 48), with rain " +
@@ -70,7 +72,7 @@ object WeatherTools {
             schema(listOf("id", "name", "latitude", "longitude"), "id" to prop("integer", "From weather_search."),
                 "name" to prop("string", "Up to 80 characters."), "latitude" to prop("number", "-90–90."), "longitude" to prop("number", "-180–180."),
                 "admin" to prop("string", "Region."), "country" to prop("string", "Country."))),
-        Tool("weather_place_remove", "Asks on the phone to remove a saved place: Clima shows «¿Quitar …?» and the place goes only if the person taps «Quitar».", true, schema(listOf("id"), "id" to prop("integer", "From weather_places."))),
+        Tool("weather_place_remove", "Asks the person to remove a saved place. Nothing is removed (needs_confirmation) until they read it and confirm it inside Clima.", true, schema(listOf("id"), "id" to prop("integer", "From weather_places."))),
         Tool("weather_place_move", "Changes the order of the saved places: puts one at a position (0 = first saved place; «Mi ubicación» always stays on top).", true,
             schema(listOf("id", "position"), "id" to prop("integer", "From weather_places."), "position" to prop("integer", "0 or more."))),
         Tool("weather_rain_next", "Whether rain is coming at a saved place: rain likely within the next 2 hours (time, chance, mm) and what the next 24 hours bring.", false,
@@ -103,9 +105,12 @@ object WeatherTools {
             "weather_place_remove" -> long(args, "id").let { id ->
                 if (id == City.HERE) throw ToolFailure("BAD_ARGUMENT", "«Mi ubicación» is turned off in Clima › Ajustes, not removed.")
                 val city = data.places().firstOrNull { it.id == id } ?: throw ToolFailure("NOT_FOUND", "No saved place with id $id.")
-                if (!data.askToRemove(city)) throw ToolFailure("CANNOT_ASK", "Clima cannot show notifications, so it cannot ask: the person can remove ${city.name} in Clima › Lugares.")
-                JSONObject().put("asked", true).put("removed", false).put("place", place(city))
-                    .put("note", "Clima asked on the phone; ${city.name} is removed only if the person taps «Quitar».")
+                when (data.ask(Proposals.remove(city))) {
+                    Asked.WAITING -> JSONObject().put("needs_confirmation", true).put("done", false).put("place", place(city))
+                        .put("message", "Nothing was removed. The person has to confirm it inside Clima.")
+                    Asked.TOO_MANY -> throw ToolFailure("TOO_MANY", "Too many requests: the person has to answer the ones waiting in Clima first.")
+                    Asked.SILENT -> throw ToolFailure("NOTIFICATIONS_OFF", "Clima's notifications are off, so it can't ask the person. Nothing was removed.")
+                }
             }
             "weather_place_move" -> move(args, data)
             "weather_rain_next" -> pick(args, data).let { c -> rainNext(c, get(c, data)) }
@@ -119,8 +124,9 @@ object WeatherTools {
         }
     }
 
+    /** A saved city has public coordinates; where the phone is («Mi ubicación») does not leave: the weather there is enough. */
     private fun place(c: City) = JSONObject().put("id", c.id).put("name", c.name).put("region", c.region)
-        .put("latitude", c.lat).put("longitude", c.lon).put("here", c.id == City.HERE)
+        .put("latitude", if (c.id == City.HERE) JSONObject.NULL else c.lat).put("longitude", if (c.id == City.HERE) JSONObject.NULL else c.lon).put("here", c.id == City.HERE)
 
     private fun pick(args: JSONObject, data: WeatherData): City {
         val places = data.places()

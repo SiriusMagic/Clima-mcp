@@ -11,15 +11,18 @@ class AppActions(
     /** «Ubicación actual»: asks for the approximate location, then gives it to the state. */
     val location: () -> Unit = {},
     val toast: (String) -> Unit = {},
-    val openArka: () -> Unit = {},
     /** A notification switch was turned on: asks for the permission (Android 13+) and says whether it was given. */
     val notifications: (done: (Boolean) -> Unit) -> Unit = { it(true) },
 )
 
 /** The whole app: the weather, or a page over it. */
-@Composable fun ClimaApp(state: ClimaState, actions: AppActions = AppActions()) = when (state.page) {
-    Page.MAIN -> WeatherScreen(state, actions.location)
-    Page.PLACES -> PlacesScreen(state)
-    Page.ADD -> AddPlaceScreen(state, actions.toast, actions.location)
-    Page.SETTINGS -> SettingsScreen(state, actions)
+@Composable fun ClimaApp(state: ClimaState, actions: AppActions = AppActions()) {
+    com.zirakusa.clima.ui.HubTold()
+    com.zirakusa.clima.ui.screens.AskDialog(state)
+    when (state.page) {
+        Page.MAIN -> WeatherScreen(state, actions.location)
+        Page.PLACES -> PlacesScreen(state)
+        Page.ADD -> AddPlaceScreen(state, actions.toast, actions.location)
+        Page.SETTINGS -> SettingsScreen(state, actions)
+    }
 }

@@ -4,7 +4,7 @@ El tiempo para Android, sobre un cielo que cambia con el clima y la noche, con a
 Stone, Luma, Calculadora, Notas, Filem, Brújula, Nivel, Reloj, Calendario, Inicio y QR: tu IA (Claude, ChatGPT…) puede
 **consultar el clima de tus lugares** por MCP.
 
-## Estado (1.0.0)
+## Estado (1.0.1)
 
 > **No probado en un teléfono real.** Todo lo de abajo está implementado y pasa las pruebas automáticas (unidad y
 > Robolectric, sin internet), pero ninguna función de 1.0.0 se ha probado aún en un teléfono: en especial los widgets,
@@ -41,8 +41,8 @@ Stone, Luma, Calculadora, Notas, Filem, Brújula, Nivel, Reloj, Calendario, Inic
 - **Herramientas para Arka (IPC firmado):** lectura `weather_places`, `weather_now`, `weather_forecast` (16 días),
   `weather_search`, `weather_rain_next`, `weather_sun`, `weather_indices`, `weather_settings`; con escritura
   `weather_place_add`, `weather_place_remove`, `weather_place_move` y `weather_alert_set`. Módulo `weather_`.
-  `weather_place_remove` **no quita nada por sí sola**: muestra en el teléfono «¿Quitar …?» y el lugar solo se va si la
-  persona toca «Quitar» (sin notificaciones permitidas, no puede preguntar y lo dice).
+  `weather_place_remove` **no quita nada por sí sola**: el lugar solo se va si lo confirmas dentro de Clima (sin
+  notificaciones permitidas, no puede preguntar y lo dice). Las coordenadas de «Mi ubicación» no salen.
 - **Resumen para Inicio:** «El clima» en la pantalla «Hoy» de Inicio, desde el pronóstico guardado.
 - **Internet:** solo a las dos direcciones fijas de Open‑Meteo. El pronóstico lleva las coordenadas de tus lugares y
   `timezone=auto` (Open‑Meteo deduce la zona de las coordenadas); la búsqueda lleva lo que escribes (hasta 60
@@ -56,7 +56,7 @@ Stone, Luma, Calculadora, Notas, Filem, Brújula, Nivel, Reloj, Calendario, Inic
 
 Datos del tiempo: [Open‑Meteo.com](https://open-meteo.com/) (CC BY 4.0). Código: Apache 2.0 ([`LICENSE`](LICENSE)).
 
-APK: [`android/Clima-1.0.0.apk`](android/Clima-1.0.0.apk) (`com.zirakusa.clima`, versión 10).
+APK: [`android/Clima-1.0.1.apk`](android/Clima-1.0.1.apk) (`com.zirakusa.clima`, versión 11).
 
 **Actualizar desde 0.6.2:** este APK está firmado con la clave de depuración del entorno donde se compiló, que **no es
 la misma** que firmó 0.6.2. Android no deja instalarlo encima: hay que **desinstalar Clima una vez** y luego instalar

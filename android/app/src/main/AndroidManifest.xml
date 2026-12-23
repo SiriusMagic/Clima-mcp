@@ -119,7 +119,6 @@
         </receiver>
         <!-- «Actualizar» on a widget: only this app's own buttons (not exported). -->
         <!-- «Quitar» in the notification that weather_place_remove posts: only Clima's own PendingIntent reaches it. -->
-        <receiver android:name=".mcp.RemovePlaceReceiver" android:exported="false" />
         <receiver android:name=".widget.WidgetActions" android:exported="false" />
         <!-- «Lugar del widget»: the launcher opens it when a widget is added; it accepts only this app's widget ids. -->
         <activity android:name=".widget.WidgetConfigActivity" android:exported="true" android:theme="@android:style/Theme.Material.NoActionBar">

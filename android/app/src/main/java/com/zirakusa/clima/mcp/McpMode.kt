@@ -1,5 +1,7 @@
 package com.zirakusa.clima.mcp
 
+import com.zirakusa.clima.AskNotes
+import com.zirakusa.clima.data.Ask
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
@@ -61,7 +63,7 @@ class LiveData(context: Context) : WeatherData {
     override suspend fun forecast(city: City) = service.forecast(city).also { if (!it.failed) changed() }
     override suspend fun search(words: String) = service.search(words, Locale.getDefault().language)
     override fun add(city: City) = places.add(city).also { if (it) changed() }
-    override fun askToRemove(city: City) = RemoveAsk.post(app, city)
+    override fun ask(ask: Ask) = AskNotes.propose(app, ask)
     override fun move(id: Long, to: Int): Boolean {
         if (places.list().none { it.id == id }) return false
         places.move(id, to); changed(); return true

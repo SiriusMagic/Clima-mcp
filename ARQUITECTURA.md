@@ -25,6 +25,14 @@ Reglas:
 - Internet en segundo plano: solo `Updater` › `Net`, hacia `Api.hosts`, y solo con un widget, el aviso de lluvia o un
   resumen encendido; con «datos móviles» apagado, solo por Wi‑Fi (`Schedule.mayFetchInBackground`).
 
+## Quién hace cada cosa (1.0.1)
+- **La IA propone, la persona hace.** La herramienta guarda una petición congelada (`data/Requests.kt`) y `AskNotes` avisa sin
+  botones ni datos; `AskDesk` la enseña entera y la hace una vez, solo si el lugar sigue igual. La respuesta lleva
+  `needs_confirmation: true, done: false`.
+- **`MainActivity.handle`** es la única entrada de órdenes: solo muestra algo e ignora las repetidas desde recientes.
+- **`mcp/Proposals.kt`** dice qué se pide y lo hace: un solo lugar, el mismo que había. «Mi ubicación» no se quita así.
+- **Ubicación:** `WeatherTools.place` deja sin coordenadas a «Mi ubicación».
+
 ## Ajustes compartidos (módulo `familia/`)
 `android/familia` trae los Ajustes que toda la familia copia de Stone: Temas y personalización (`LookPage`: vista previa,
 tema, acento con «Mío», tamaño de letra, icono), Pantalla inmersiva, Idioma, Conexión IPC con Gateway Hub, Opiniones y sugerencias (con

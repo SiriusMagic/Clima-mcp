@@ -46,7 +46,7 @@ class McpHandler(private val tokens: () -> List<Token>, private val data: Weathe
                 .put("instructions", "The weather on the user's phone (Clima, data from Open-Meteo). weather_places lists the saved places, " +
                     "weather_now gives the weather now with today's max/min and tips, weather_forecast the days (up to 16) and hours ahead, " +
                     "weather_rain_next whether rain is coming, weather_sun the sun, weather_indices everyday advice, weather_settings the settings, " +
-                    "weather_search finds places by name. With a read-and-write token the AI can also add and order places, ask on the phone to remove one " +
+                    "weather_search finds places by name. With a read-and-write token the AI can also add and order places, ask to remove one, which the person confirms inside Clima (needs_confirmation) " +
                     "(weather_place_add, weather_place_remove, weather_place_move) and turn notifications on or off (weather_alert_set). Metric units; times are local to each place. " +
                     "Errors carry a code (structuredContent.error.code).")
                 .put("_meta", JSONObject().put(TOKEN_META, JSONObject().put("name", token.name).put("kind", "redirect").put("mode", token.access.key)))

@@ -71,7 +71,7 @@
     <string name="summary_title">The weather</string>
     <string name="summary_no_place">Open Clima and add your city</string>
     <string name="summary_open">Open Clima to update the forecast</string>
-    <string name="privacy_text">Clima has no ads, accounts or analytics. For the forecast, the phone asks Open‑Meteo (free, no account) for the weather at your places\' coordinates, with «timezone=auto» (Open‑Meteo works out the time zone from the coordinates; yours is not sent); when searching a city it sends what you type and the phone\'s language (for example «en»); nothing else leaves. With a widget, the rain alert or a summary (morning or evening), the phone repeats that same request in the background, also while Clima is closed: about every hour with a widget or the rain alert, and once before each summary. With «Update on mobile data» off, those background requests only go over Wi‑Fi; without it, the saved forecast is used. Summaries and alerts are worked out on the phone. «Current location» is optional and approximate, only while Clima is open, without Google services: Clima never asks for the location in the background. The ambient sound is made by the phone; nothing is recorded or downloaded. Your places, settings and forecasts are kept only on this phone, out of cloud backups. If you turn on the link with Arka (Gateway Hub, of the same family), the AIs Arka allows can check your places\' weather, order and add them, ask to remove them (they go only if you tap «Remove» in the notification) and turn alerts on or off, through a channel inside the phone signed by the same developer. Weather data: Open‑Meteo.com, licensed CC BY 4.0.</string>
+    <string name="privacy_text">Clima has no ads, accounts or analytics. For the forecast, the phone asks Open‑Meteo (free, no account) for the weather at your places\' coordinates, with «timezone=auto» (Open‑Meteo works out the time zone from the coordinates; yours is not sent); when searching a city it sends what you type and the phone\'s language (for example «en»); nothing else leaves. With a widget, the rain alert or a summary (morning or evening), the phone repeats that same request in the background, also while Clima is closed: about every hour with a widget or the rain alert, and once before each summary. With «Update on mobile data» off, those background requests only go over Wi‑Fi; without it, the saved forecast is used. Summaries and alerts are worked out on the phone. «Current location» is optional and approximate, only while Clima is open, without Google services: Clima never asks for the location in the background. The ambient sound is made by the phone; nothing is recorded or downloaded. Your places, settings and forecasts are kept only on this phone, out of cloud backups. If you turn on the link with Arka (Gateway Hub, of the same family), the AIs Arka allows can check your places\' weather, order and add them, ask to remove them (they go only if you confirm it inside Clima) and turn alerts on or off, through a channel inside the phone signed by the same developer. Weather data: Open‑Meteo.com, licensed CC BY 4.0.</string>
     <string-array name="points"><item>N</item><item>NE</item><item>E</item><item>SE</item><item>S</item><item>SW</item><item>W</item><item>NW</item></string-array>
     <string-array name="uv_levels"><item>low</item><item>moderate</item><item>high</item><item>very high</item><item>extreme</item></string-array>
     <string name="updated">Updated %1$s</string>
@@ -87,7 +87,6 @@
     <string name="icon_sun">Sun</string>
     <string name="icon_sunset">Sunset</string>
     <string name="icon_hint">Changes the home-screen icon. Some launchers take a few seconds to show it.</string>
-    <string name="mcp_no_arka">Install Arka to turn MCP mode on.</string>
     <!-- States and errors: empty screens and a search that failed. -->
     <string name="nothing_found_text">Try another name or check how it is spelled.</string>
     <string name="places_empty_title">No saved places</string>
@@ -169,9 +168,6 @@
     <string name="widgets_note">Widgets: long-press the home screen and look for Clima. There are 8 sizes and styles; the arrows icon changes the place.</string>
     <string name="channel_daily">Daily summary</string>
     <string name="channel_rain">Rain alert</string>
-    <string name="channel_arka">Requests from Arka</string>
-    <string name="remove_ask_title">Remove %1$s?</string>
-    <string name="remove_ask_text">Arka asked to remove %1$s from your places. It goes only if you tap «Remove».</string>
     <string name="brief_title">%1$s · %2$s: %3$s</string>
     <string name="brief_text">%1$d°–%2$d° · Wind %3$s · Humidity %4$d %%</string>
     <string-array name="brief_advice"><item>Take an umbrella</item><item>Wrap up warm</item><item>Take care: rough weather</item><item>Wear sunscreen</item></string-array>
@@ -207,4 +203,13 @@
     <string name="config_none">None</string>
     <string name="config_done">Done</string>
     <string name="config_no_places">Add a place in Clima first.</string>
+    <!-- What Arka asks for -->
+    <string name="requests_channel">Requests from Arka</string>
+    <string name="ask_title">Arka needs you to confirm something</string>
+    <string name="ask_hint">Tap to see it whole in Clima. Nothing happens unless you confirm it there.</string>
+    <string name="ask_confirm">Confirm</string>
+    <string name="ask_no">No</string>
+    <string name="ask_gone">That request is gone. Ask again if you need it.</string>
+    <string name="ask_changed">Something changed since it was asked: nothing was done.</string>
+    <string name="ask_remove">Arka asks to remove this place from Clima:</string>
 </resources>

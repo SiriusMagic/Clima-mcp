@@ -34,10 +34,12 @@ import com.zirakusa.familia.ui.FamiliaMcp
 
 /**
  * «Ajustes»: the app's own options, then the family's settings from Stone (module `familia`): Temas y personalización,
- * Pantalla inmersiva, Idioma, Modo MCP (opens Arka), Opiniones y sugerencias and Sobre Clima.
+ * Pantalla inmersiva, Idioma, Conexión IPC con Gateway Hub, Opiniones y sugerencias and Sobre Clima.
  */
 @Composable fun SettingsScreen(state: ClimaState, actions: AppActions = AppActions()) {
     var page by rememberSaveable { mutableStateOf<FamiliaPage?>(null) }
+    // Arka asked for the connection: its page, where only the person turns it on.
+    androidx.compose.runtime.LaunchedEffect(state.openHub) { if (state.openHub) { page = FamiliaPage.HUB; state.openHub = false } }
     page?.let { shown ->
         FamiliaPageScreen(shown, { page = it }) { AppLook(state.themeMode, state.accent, state::changeTheme, state::changeAccent) }
         return

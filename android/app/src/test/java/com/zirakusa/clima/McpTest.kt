@@ -27,17 +27,17 @@ class McpTest {
     private val settings = com.zirakusa.clima.data.Settings(values)
     private var allowed = true
     private var changed = 0
-    private var canAsk = true
+    private var answer = com.zirakusa.clima.data.Asked.WAITING
     private val asked = mutableListOf<Long>()
     private val net = Fixtures.Internet()
     private val service = WeatherService(places, net) { 1_000L }
     private val data = object : WeatherData {
-        override fun places() = places.list()
+        override fun places() = Places.shown(places.list(), places.here?.takeIf { settings.here })
         override fun selected() = places.list().firstOrNull()
         override suspend fun forecast(city: City) = service.forecast(city)
         override suspend fun search(words: String) = service.search(words, "es")
         override fun add(city: City) = places.add(city)
-        override fun askToRemove(city: City) = canAsk.also { if (it) asked += city.id }
+        override fun ask(ask: com.zirakusa.clima.data.Ask) = answer.also { if (it == com.zirakusa.clima.data.Asked.WAITING) asked += com.zirakusa.clima.mcp.Proposals.city(ask)!!.id }
         override fun move(id: Long, to: Int) = places.list().any { it.id == id }.also { if (it) places.move(id, to) }
         override fun settings() = settings
         override fun notificationsAllowed() = allowed
@@ -87,9 +87,21 @@ class McpTest {
         assertEquals(3, f.getJSONArray("days").length()); assertEquals(2, f.getJSONArray("hours").length())
         assertEquals("2026-11-22", f.getJSONArray("days").getJSONObject(1).getString("date"))
         val remove = ok("weather_place_remove", JSONObject().put("id", 3652462))          // it only asks on the phone
-        assertTrue(remove.getBoolean("asked")); assertFalse(remove.getBoolean("removed"))
+        assertTrue(remove.getBoolean("needs_confirmation")); assertFalse(remove.getBoolean("done"))
         assertEquals(listOf(3652462L), asked); assertEquals(1, places.list().size)
         assertTrue(net.asked.all { it.startsWith("https://api.open-meteo.com/") || it.startsWith("https://geocoding-api.open-meteo.com/") })
+    }
+
+    /** «Mi ubicación» gives its weather, never where it is: 1.0.0 told its coordinates. */
+    @Test fun whereThePhoneIsNeverLeaves() {
+        addQuito(); places.here = City(City.HERE, "Mi ubicación", -3.98765, -79.12345); settings.here = true
+        for ((name, args) in listOf("weather_places" to JSONObject(), "weather_now" to JSONObject().put("place", City.HERE), "weather_forecast" to JSONObject().put("place", City.HERE),
+            "weather_rain_next" to JSONObject().put("place", City.HERE), "weather_sun" to JSONObject().put("place", City.HERE), "weather_indices" to JSONObject().put("place", City.HERE),
+            "weather_place_move" to JSONObject().put("id", 3652462).put("position", 0))) {
+            val out = ok(name, args).toString(); assertFalse("$name: $out", "3.98" in out || "79.12" in out)
+        }
+        val list = ok("weather_places").getJSONArray("places"); assertTrue(list.getJSONObject(0).getBoolean("here")); assertTrue(list.getJSONObject(0).isNull("latitude"))
+        assertEquals(-0.2299, list.getJSONObject(1).getDouble("latitude"), 1e-9)
     }
 
     @Test fun badArgumentsAreRefused() {
@@ -109,9 +121,10 @@ class McpTest {
         addQuito()
         assertEquals("NOT_FOUND", code("weather_now", JSONObject().put("place", "Lima")))
         assertEquals("NOT_FOUND", code("weather_place_remove", JSONObject().put("id", 99)))
-        canAsk = false                                                                          // notifications off
-        assertEquals("CANNOT_ASK", code("weather_place_remove", JSONObject().put("id", 3652462)))
-        canAsk = true; assertTrue(asked.isEmpty()); assertEquals(1, places.list().size)
+        answer = com.zirakusa.clima.data.Asked.TOO_MANY; assertEquals("TOO_MANY", code("weather_place_remove", JSONObject().put("id", 3652462)))
+        answer = com.zirakusa.clima.data.Asked.SILENT                                                                          // notifications off
+        assertEquals("NOTIFICATIONS_OFF", code("weather_place_remove", JSONObject().put("id", 3652462)))
+        answer = com.zirakusa.clima.data.Asked.WAITING; assertTrue(asked.isEmpty()); assertEquals(1, places.list().size)
         assertEquals("UNKNOWN_TOOL", code("weather_fetch_url"))
         assertEquals("READ_ONLY", code("weather_place_remove", JSONObject().put("id", 3652462), reader))
         assertEquals("READ_ONLY", code("weather_place_add", JSONObject().put("id", 1).put("name", "X").put("latitude", 0).put("longitude", 0), reader))
@@ -199,8 +212,26 @@ class McpTest {
         assertEquals("NOT_SAME_DEVELOPER", ask("tool", arka = false).getString("error"))
         assertEquals("IPC_OFF", ask("tool").getString("error"))
         com.zirakusa.familia.hub.HubIpc.enable(true)
-        assertEquals(2, JSONObject(ask("tool").getString("response")!!).getInt("id"))
-        assertEquals("IPC_ONLY", ask("link").getString("error"))
-        com.zirakusa.familia.hub.HubIpc.enable(false)
+        // Without a signed session nothing runs, not even with the switch on (1.0.0 let the first ones through).
+        assertEquals("NO_SESSION", ask("tool").getString("error"))
+        val key = ByteArray(32) { 9 }
+        val hub = com.zirakusa.familia.hub.HubIpc
+        fun send(method: String, extras: android.os.Bundle) = hub.answer(method, extras, true, "com.zirakusa.gatewayhub", run = { com.zirakusa.clima.mcp.McpMode.local(it) })
+        send("handshake", android.os.Bundle().apply { putString("key", com.zirakusa.familia.hub.HubSession.encode(key)) })
+        assertEquals("BAD_NONCE", ask("tool").getString("error"))
+        val request = """{"jsonrpc":"2.0","id":2,"method":"tools/list"}"""
+        fun signed(n: Int, at: Long, body: String = request, sent: String = body) = android.os.Bundle().apply {
+            val nonce = com.zirakusa.familia.hub.HubSession.encode(ByteArray(16) { n.toByte() })
+            putString("request", sent); putString("nonce", nonce); putLong("at", at)
+            putString("mac", com.zirakusa.familia.hub.HubSession.run { encode(hmac(key, request(nonce, at, body))) })
+        }
+        val now = System.currentTimeMillis()
+        assertEquals(2, JSONObject(send("tool", signed(1, now)).getString("response")!!).getInt("id"))
+        assertEquals("REPLAY", send("tool", signed(1, now)).getString("error"))
+        assertEquals("STALE", send("tool", signed(2, now - 120_000)).getString("error"))
+        assertEquals("BAD_MAC", send("tool", signed(3, now, sent = request.replace("list", "call"))).getString("error"))
+        // Off, Arka can only ask: a notification, never the switch.
+        hub.enable(false)
+        assertEquals("NEEDS_PERSON", send("connect", android.os.Bundle()).getString("error")); assertFalse(hub.enabled)
     }
 }

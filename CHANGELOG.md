@@ -1,3 +1,36 @@
+# Clima 1.0.1: tus lugares los quitas tú y tu ubicación no sale
+
+> **No probado en un teléfono real.** Pasa las pruebas en el ordenador, con datos inventados y ataques simulados.
+>
+> **Reduce el riesgo, no lo elimina.** Una app con permiso de **accesibilidad** puede leer la pantalla y tocar por ti: contra
+> eso esta app no puede hacer nada.
+
+**Fallos corregidos**
+- **Otra app podía quitar tus lugares.** La notificación «¿Quitar Quito?» llevaba el botón «Quitar», y cualquier app con acceso a
+  las notificaciones puede pulsar botones ajenos. Ahora no tiene botones ni dice el lugar: abre Clima, donde decides.
+- **La IA recibía las coordenadas de «Mi ubicación»** con cualquier pregunta del tiempo. Ahora recibe el clima de ahí, sin las
+  coordenadas. El huso horario y las horas del sol siguen dando una idea de la zona.
+
+**Lo que pide la IA**
+- Espera tu «Confirmar» dentro de Clima: quitar un lugar. *Arka: «quita Quito del clima».*
+- Lo lees entero antes. Si algo cambió desde que se pidió, no se hace nada. Como mucho 3 peticiones esperando y 5 cada diez
+  minutos (`TOO_MANY`); caducan en una hora. La notificación no tiene botones ni dice de qué se trata.
+- Siguen inmediatos: consultar el tiempo, buscar, añadir y ordenar lugares, y encender o apagar los avisos (se ve y se cambia en
+  Ajustes).
+- Los nombres de los lugares no se tapan: vienen de la lista pública de Open‑Meteo, no los escribes tú.
+
+**Órdenes de otras apps**
+- Cualquier app puede abrir Clima, en uno de tus lugares o en la página de la conexión, pero nada se confirma, se quita ni se
+  enciende desde fuera. Si tienes «Ubicación actual» encendida, abrir Clima la actualiza, como al tocar su icono.
+- La pantalla que elige el lugar de un widget solo acepta widgets de Clima.
+
+**Conexión con Arka**
+- **Solo tú la enciendes, dentro de Clima** (Ajustes › Conexión IPC con Gateway Hub).
+- **Dura 1, 7 o 30 días** (7 de fábrica). **Al actualizar queda apagada** y la app lo explica una vez.
+- **Toda petición va firmada**, siempre. Las versiones de Arka que no firman dejan de funcionar.
+
+**Lo que pierdes:** el botón «Quitar» de la notificación, y encender de nuevo la conexión cada cierto tiempo.
+
 # Clima 1.0.0: widgets, avisos, 16 días y nueva pantalla
 
 > **No probado en un teléfono real.** Todo pasa las pruebas automáticas (unidad y Robolectric, con respuestas guardadas

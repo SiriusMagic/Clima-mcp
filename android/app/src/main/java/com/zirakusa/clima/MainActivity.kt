@@ -1,5 +1,9 @@
 package com.zirakusa.clima
 
+import androidx.compose.runtime.snapshotFlow
+import com.zirakusa.clima.ui.AskEnd
+import com.zirakusa.familia.hub.HubAsk
+import com.zirakusa.familia.hub.HubIpc
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -51,6 +55,8 @@ class MainActivity : ComponentActivity() {
         notificationsDone(granted)
     }
 
+    private val askAsks = registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         AppIcon.load(this)
@@ -64,9 +70,13 @@ class MainActivity : ComponentActivity() {
         McpMode.onChanged = { state.reload(); state.onChange() }
         McpMode.load(this)
         ambience = Ambience(this)
-        intent?.let(::openFrom)
+        HubIpc.load(this)
+        state.asks.onDecided = { AskNotes.cancel(this, it) }
+        state.asks.onEnd = { if (it != AskEnd.DONE) Toast.makeText(this, if (it == AskEnd.CHANGED) R.string.ask_changed else R.string.ask_gone, Toast.LENGTH_LONG).show() }
+        lifecycleScope.launch { snapshotFlow { HubIpc.enabled }.collect { if (it) askForArka() } }
+        if (savedInstanceState == null) handle(intent)
         val actions = AppActions(location = ::askLocation, toast = { Toast.makeText(this, it, Toast.LENGTH_SHORT).show() },
-            openArka = ::openArka, notifications = ::askNotifications)
+            notifications = ::askNotifications)
         setContent {
             ClimaTheme(state.themeMode, state.accent) {
                 // The weather is always on a sky (white text); the other pages follow the theme.
@@ -83,11 +93,18 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        openFrom(intent)
+        handle(intent)
     }
 
-    /** A notification or a widget opens Clima on its place. */
-    private fun openFrom(intent: Intent) {
+    /**
+     * Any app can open this screen with whatever it likes in its [intent]. Three things are read, and each just shows
+     * something: a request of Arka's by its number, the page of the connection, and one of the saved places (a widget or a
+     * notification). An order opened again from the recent apps is an old one.
+     */
+    private fun handle(intent: Intent?) {
+        if (intent == null || intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
+        intent.getStringExtra(ASK)?.let { intent.removeExtra(ASK); state.reload(); state.asks.review(it); return }
+        if (HubAsk.opens(intent)) { intent.removeExtra(HubAsk.OPEN); state.openHub = true; state.page = Page.SETTINGS; return }
         val id = intent.getLongExtra(Notices.EXTRA_PLACE, Long.MIN_VALUE)
         if (id != Long.MIN_VALUE) { state.reload(); state.show(id) }
     }
@@ -100,6 +117,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        HubIpc.refresh()
         resumed = true
         if (state.sound) ambience.play(Scene.of(state.forecast?.now?.sky, state.forecast?.now?.day ?: true).sound)
         Jobs.schedule(this)
@@ -129,10 +147,17 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /** Arka's question needs notifications (Android 13+): asked once, when the person turns the connection on. */
+    private fun askForArka() {
+        val values = SharedValues(this)
+        if (Build.VERSION.SDK_INT < 33 || Notices.allowed(this) || values.get(ASKED) != null) return
+        values.put(ASKED, "1")
+        askAsks.launch(Manifest.permission.POST_NOTIFICATIONS)
+    }
 
-    /** «Modo MCP» in Ajustes: it is turned on, allowed on the phone and given tokens in Arka, so this opens Arka. */
-    private fun openArka() {
-        val open = packageManager.getLaunchIntentForPackage("com.zirakusa.gatewayhub")
-        if (open != null) startActivity(open) else Toast.makeText(this, R.string.mcp_no_arka, Toast.LENGTH_LONG).show()
+    companion object {
+        /** The number of a request of Arka's, from its notification. */
+        const val ASK = "ask"
+        private const val ASKED = "asked_notifications"
     }
 }

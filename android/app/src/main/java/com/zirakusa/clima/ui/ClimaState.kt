@@ -27,12 +27,20 @@ enum class Page { MAIN, PLACES, ADD, SETTINGS }
  * what is loading or failed, the place search and the settings. [launch] runs the internet work (the activity's
  * scope; tests run it at once). [metered] says whether the phone is on mobile data now. Screens only paint and call.
  */
-class ClimaState(kv: KeyValues, fetch: Fetch, private val launch: (suspend () -> Unit) -> Unit,
+class ClimaState(private val kv: KeyValues, fetch: Fetch, private val launch: (suspend () -> Unit) -> Unit,
     val now: () -> Long = System::currentTimeMillis, private val language: String = "es", val country: String = "",
     private val metered: () -> Boolean = { false }) {
     private val settings = Settings(kv, country)
     private val places = Places(kv)
     private val service = WeatherService(places, fetch, now)
+
+    /** What Arka asks and only the person does: take a place out. */
+    val asks = AskDesk(kv, now) { com.zirakusa.clima.mcp.Proposals.still(it, kv) }
+    fun answer(ask: com.zirakusa.clima.data.Ask, yes: Boolean) = asks.decide(ask, yes) {
+        com.zirakusa.clima.mcp.Proposals.apply(it, kv).also { reload(); onChange() }
+    }
+    /** «Ajustes» opens on «Conexión IPC con Gateway Hub» (from its notification). */
+    var openHub by mutableStateOf(false)
 
     var page by mutableStateOf(Page.MAIN)
     var shown by mutableStateOf(emptyList<City>()); private set
